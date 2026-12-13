@@ -4,8 +4,10 @@ import { readFile } from 'node:fs/promises'
 import { WebSocketServer } from 'ws'
 import { createMarket } from './demo/market.js'
 
+const host = process.env.MYCHART_HOST || '127.0.0.1'
 const server = createServer(async (req, res) => {
-  const path = req.url === '/' ? '/demo/index.html' : req.url
+  const pathname = req.url.split('?', 1)[0]
+  const path = pathname === '/' ? '/demo/index.html' : pathname
   if (!/^\/(demo|src)\/[a-z]+\.(html|js|css)$/.test(path)) return res.writeHead(404).end()
   try {
     const file = await readFile(new URL('.' + path, import.meta.url))
@@ -20,7 +22,7 @@ const server = createServer(async (req, res) => {
   }
 })
 async function listen(port) {
-  server.listen(port, '127.0.0.1')
+  server.listen(port, host)
   await once(server, 'listening')
 }
 // Parallel checkouts can share a machine. Respect an explicitly requested port.
@@ -30,7 +32,7 @@ try {
   if (error.code !== 'EADDRINUSE' || process.env.PORT) throw error
   await listen(0)
 }
-const sockets = new WebSocketServer({ server, maxPayload: 1024 })
+const sockets = new WebSocketServer({ server, path: '/', maxPayload: 1024 })
 const market = createMarket()
 sockets.on('connection', (socket, req) => {
   socket.on('error', () => socket.terminate())
@@ -45,4 +47,4 @@ setInterval(() => {
     else if (socket.readyState === 1) socket.send(packet)
   }
 }, 1000)
-console.log('MyChart running at http://127.0.0.1:' + server.address().port)
+console.log('MyChart running at http://' + host + ':' + server.address().port)
