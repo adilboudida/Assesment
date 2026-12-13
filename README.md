@@ -2,15 +2,17 @@
 
 MyChart is a real-time candlestick chart for the web. It flags missing prices inside a candle and compares a selected move with earlier periods that have complete data. The library uses JavaScript and Canvas 2D, ships with TypeScript declarations and has no runtime dependencies.
 
-**[Two-minute walkthrough](ASSESSMENT.md)** · [Mobile preview](review/portrait.png) · [System design](SYSTEM_DESIGN.md) · [Product research](RESEARCH.md) · [API types](src/index.d.ts)
+**[Open the live demo](https://mychart-production-f491523e.up.railway.app/)** · [Two-minute walkthrough](ASSESSMENT.md) · [Mobile preview](review/portrait.png) · [System design](SYSTEM_DESIGN.md) · [Product research](RESEARCH.md) · [API types](src/index.d.ts)
 
 ![MyChart showing a gap, a selected 12-candle window and three historical matches](review/desktop.png)
 
 ## Try the demo
 
-For a quick preview, open [MyChart-phone.html](MyChart-phone.html) on GitHub, select **Download raw file**, then open the saved file in a browser. This standalone demo uses a local timer and simulated prices. It also works on mobile browsers that allow scripts in local files.
+Open [MyChart](https://mychart-production-f491523e.up.railway.app/) on a phone or desktop. The demo streams simulated BTC/USD prices over a secure WebSocket. No installation or sign-in is required.
 
 To see how the chart handles a gap, select **Skip next bar** on the 1m timeframe. Wait for Pattern echo to flag the missing minute, then select **Backfill**. The chart marks the repair and recomputes the comparison.
+
+For offline use, open [MyChart-phone.html](MyChart-phone.html) on GitHub, select **Download raw file**, then open the saved file in a browser. This version runs the same simulator on a local timer.
 
 ## Run the WebSocket demo
 

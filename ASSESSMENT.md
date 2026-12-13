@@ -6,7 +6,7 @@ The demo follows one question through the whole chart. If a historical move look
 
 ## Two-minute walkthrough
 
-Start a fresh simulator with `npm ci` and `npm start`. Open the printed loopback address. The market and prices are synthetic.
+Open the [live demo](https://mychart-production-f491523e.up.railway.app/) on desktop or mobile. The market and prices are synthetic. The hosted simulation runs continuously, so the initial gaps may have scrolled out of view. For a fresh start, run `npm ci` and `npm start` locally and open the printed address.
 
 1. **Watch a forming candle close.** The first tick opens a candle. The second revises it in place. A new bar changes the stored count, while a closing update preserves it. Select **Duplicate** and check the log. **Correct past bar** changes an earlier high.
 2. **Inspect a gap.** Stay on 1m and press **Skip next bar**. Both revisions of one timestamp are withheld. A newer timestamp reveals the gap and enables **Backfill**. Wait for two newer candles so the gap enters the default comparison. The affected slot turns amber and the panel identifies the missing timestamp.
