@@ -1,0 +1,8 @@
+node_modules/
+*.log
+/WhatsApp Image *.jpeg
+/.vscode/
+/*.zip
+/*.tgz
+/audit-profile.json
+/candidate-profile.json

@@ -1,0 +1,2076 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strata | Chart studio</title>
+    <style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f6fa;
+  color: #18243c;
+  font:
+    14px system-ui,
+    sans-serif;
+}
+header {
+  background: #121e35;
+  color: white;
+}
+nav,
+main {
+  width: min(1420px, 94%);
+  margin: auto;
+}
+nav,
+.row,
+.tools,
+.legend,
+.heading,
+.symbol,
+.brand,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+nav {
+  height: 64px;
+  color: #b7c1d3;
+}
+.brand {
+  font-size: 22px;
+  letter-spacing: -1px;
+  color: white;
+  border-right: 1px solid #40506b;
+  padding-right: 22px;
+  margin-right: 8px;
+}
+small,
+output,
+p,
+.symbol span,
+footer {
+  color: #627187;
+  font-size: 13px;
+}
+small {
+  margin-left: auto;
+}
+#status {
+  color: #ffc881;
+}
+#status.online {
+  color: #7aebc9;
+}
+#status:before,
+.legend span:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 100%;
+  margin-right: 7px;
+}
+.heading {
+  gap: 38px;
+  margin: 20px 0;
+}
+#coverageCard {
+  margin-left: auto;
+  text-align: right;
+}
+#coverageCard span {
+  display: block;
+  color: #586981;
+  font-size: 12px;
+}
+#coverageCard strong {
+  font-size: 20px;
+}
+.warn {
+  color: #945a08;
+}
+.symbol i {
+  display: grid;
+  place-items: center;
+  background: #ff9921;
+  color: white;
+  font: bold 28px Arial;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  transform: rotate(12deg);
+}
+h1,
+h2 {
+  margin: 0;
+}
+h1,
+strong {
+  font-size: 23px;
+  letter-spacing: -0.6px;
+}
+strong {
+  font-variant-numeric: tabular-nums;
+}
+#delta {
+  display: block;
+  font-size: 13px;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 335px;
+  gap: 18px;
+}
+.panel {
+  background: white;
+  border: 1px solid #dfe4ec;
+  border-radius: 14px;
+  box-shadow: 0 3px 7px #11264804;
+  overflow: hidden;
+}
+.tools,
+.legend {
+  padding: 12px 18px;
+  gap: 8px;
+}
+.legend b {
+  color: #263750;
+  font-variant-numeric: tabular-nums;
+}
+#coverageDetail {
+  font-size: 12px;
+}
+.tools {
+  border-bottom: 1px solid #eef1f5;
+}
+#frames {
+  margin-right: auto;
+  display: flex;
+  gap: 2px;
+}
+button {
+  background: white;
+  color: #465571;
+  padding: 8px 12px;
+  border: 1px solid #dce1eb;
+  border-radius: 7px;
+  font:
+    600 13px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+#frames button {
+  border-color: transparent;
+}
+button:hover {
+  background: #f3f5fb;
+}
+button.active,
+#frames button.active {
+  background: #192943;
+  color: white;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button[aria-pressed='true'],
+#recent {
+  background: #efedff;
+  color: #5545bd;
+  border-color: transparent;
+}
+#plot {
+  height: clamp(405px, 49vh, 660px);
+  margin: 0 10px;
+  flex: 1 0 auto;
+}
+.legend {
+  border-top: 1px solid #eef1f5;
+  gap: 18px;
+  color: #586981;
+  font-size: 12px;
+}
+.legend span:before {
+  background: #bc7205;
+}
+.legend span:nth-child(2):before {
+  background: #2d83d6;
+}
+.legend span:nth-child(3):before {
+  background: #7862c9;
+}
+aside,
+.lab {
+  padding: 20px;
+}
+.row {
+  justify-content: space-between;
+}
+p {
+  line-height: 1.55;
+}
+#recent {
+  padding: 6px 10px;
+}
+#period {
+  font-size: 13px;
+  display: block;
+  min-height: 18px;
+}
+#slots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 9px;
+}
+#slots span {
+  border-radius: 2px;
+  height: 5px;
+  background: #cfd6e2;
+}
+#slots .complete {
+  background: #7365de;
+}
+#slots .missing,
+#slots .nonpositive {
+  background: #c57908;
+}
+#slots .forming {
+  background: repeating-linear-gradient(125deg, #5c8bcb 0 3px, #e1ecfa 3px 6px);
+}
+#reason {
+  font-size: 13px;
+  color: #5e451b;
+  padding: 12px;
+  background: #fff6e4;
+  border-radius: 7px;
+}
+#previous {
+  color: #5141af;
+  background: #f5f3ff;
+  border-color: #e1ddff;
+  width: 100%;
+}
+#sample {
+  margin: 12px 0 0;
+  color: #3a4c67;
+  font-size: 12px;
+  font-weight: 600;
+}
+#sample:not([hidden]) + #note {
+  margin-top: 5px;
+}
+#paths {
+  display: block;
+  width: 100%;
+  max-height: 155px;
+  margin: 10px 0 5px;
+}
+.key {
+  font-size: 12px;
+  color: #677588;
+  justify-content: flex-start;
+}
+.key span:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 17px;
+  height: 3px;
+  background: #6551d9;
+  margin-right: 6px;
+}
+.key span + span:before {
+  background: #92a6bc;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font:
+    13px Consolas,
+    monospace;
+  margin-top: 16px;
+  text-align: right;
+}
+th {
+  font:
+    500 12px system-ui,
+    sans-serif;
+  color: #687890;
+}
+th,
+td {
+  padding: 8px 0;
+  border-bottom: 1px solid #edf0f6;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+#note {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+.lab {
+  grid-column: 1 / -1;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 15px 0 10px;
+  gap: 8px;
+}
+.lab #metric {
+  display: block;
+  margin: 4px 0 0;
+}
+#disconnect {
+  color: #243651;
+  background: #f5f7fb;
+}
+#disconnect:hover {
+  background: #e8edf7;
+}
+#repair:enabled {
+  color: #fff;
+  background: #007562;
+  border-color: #007562;
+}
+@media (max-width: 620px) {
+  .buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab #metric {
+    font-size: 11px;
+  }
+}
+footer {
+  text-align: center;
+  padding: 20px 0;
+}
+footer span {
+  display: block;
+  margin-top: 5px;
+}
+#log {
+  display: block;
+  min-height: 20px;
+}
+.pos {
+  color: #008270;
+}
+.neg {
+  color: #ce4357;
+}
+@media (max-width: 940px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  /* Keep the feed controls stationary when a gap hides comparison results. */
+  .lab {
+    grid-row: 2;
+  }
+  #plot {
+    height: 400px;
+  }
+  #paths {
+    max-height: 190px;
+  }
+}
+#review:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 18px;
+  border-top: 1px solid #dee6f1;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f7faff;
+}
+#review span:before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  background: #346caf;
+  margin: 0 6px 3px 0;
+}
+#review span + span:before {
+  background: #16817c;
+}
+#return {
+  margin-left: auto;
+  padding: 6px 9px;
+}
+tbody button {
+  display: block;
+  font: inherit;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  padding: 9px 2px;
+  color: #285e9e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+tbody button:after {
+  content: ' ↗';
+  text-decoration: none;
+  display: inline-block;
+  margin-left: 5px;
+}
+tbody button[aria-pressed='true'],
+tbody button:hover {
+  background: #eaf3ff;
+  color: #204e82;
+}
+td {
+  padding: 2px 0;
+}
+#reset {
+  min-width: 74px;
+}
+#metric,
+#quote,
+#delta,
+#period {
+  font-variant-numeric: tabular-nums;
+}
+button:focus-visible {
+  outline: 2px solid #654cca;
+  outline-offset: 2px;
+}
+.grid > section:not(.lab) {
+  display: flex;
+  flex-direction: column;
+}
+aside.empty :is(#paths, .key, table) {
+  display: none;
+}
+aside.empty #note {
+  padding: 18px;
+  border-radius: 8px;
+  background: #f4f6fa;
+  font-size: 14px;
+}
+@media (min-width: 941px) {
+  aside {
+    min-height: 572px;
+    padding: 16px 20px;
+  }
+  aside p {
+    margin: 9px 0;
+  }
+  #paths {
+    max-height: 125px;
+  }
+  table {
+    margin-top: 8px;
+  }
+  #sample {
+    margin-top: 8px;
+  }
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(500px, 1.45fr);
+    align-items: center;
+    gap: 10px 22px;
+    padding: 16px 20px;
+  }
+  .lab .buttons {
+    margin: 0;
+  }
+  .lab #log {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 940px) {
+  aside {
+    min-height: 595px;
+  }
+}
+@media (max-width: 560px) {
+  nav span,
+  .symbol i {
+    display: none;
+  }
+  .symbol span {
+    font-size: 11px;
+  }
+  #coverageCard {
+    margin: 0;
+  }
+  #coverageCard span {
+    font-size: 10px;
+  }
+  #coverageCard strong {
+    font-size: 17px;
+  }
+  #delta {
+    font-size: 11px;
+  }
+  .legend {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  #coverageDetail {
+    display: none;
+  }
+  #log {
+    min-height: 40px;
+  }
+  footer span {
+    display: none;
+  }
+  main {
+    width: 96%;
+  }
+  .tools,
+  .legend {
+    padding: 10px 6px;
+    gap: 5px;
+  }
+  button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .heading {
+    justify-content: space-between;
+    margin: 18px 6px;
+  }
+  h1,
+  strong {
+    font-size: 20px;
+  }
+  .legend,
+  #metric {
+    font-size: 11px;
+  }
+  .lab {
+    padding: 14px;
+  }
+  #plot {
+    height: 345px;
+    margin: 0;
+  }
+  #review:not([hidden]) {
+    padding: 7px;
+    gap: 8px;
+    font-size: 11px;
+  }
+  #return {
+    padding: 7px 5px;
+  }
+  #reset {
+    min-width: 55px;
+  }
+  #frames button {
+    padding: 9px 6px;
+  }
+  .heading {
+    gap: 5px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .lab .row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #metric {
+    margin-left: 0;
+  }
+}
+@media (max-width: 360px) {
+  #coverageCard span {
+    max-width: 58px;
+  }
+  .symbol span {
+    max-width: 100px;
+    display: block;
+  }
+  h1,
+  strong {
+    font-size: 17px;
+  }
+  #frames button {
+    padding: 9px 4px;
+  }
+  .legend small {
+    display: none;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .tools button {
+    padding: 7px 5px;
+  }
+}
+@media (pointer: coarse), (max-width: 560px) {
+  button {
+    min-height: 44px;
+  }
+  #frames button {
+    min-width: 40px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  #plot {
+    height: clamp(215px, 52svh, 380px);
+  }
+  aside.empty {
+    min-height: 0;
+  }
+}
+@media (min-width: 941px) and (pointer: coarse) {
+  aside,
+  aside.empty {
+    min-height: 592px;
+  }
+}
+@media (max-width: 940px) {
+  .lab #log {
+    min-height: 40px;
+  }
+}
+#checks{padding:10px 14px;margin-top:12px;font-size:13px}#checks ul{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:8px 0}#checks li:before{content:"○ "}#checks .done{color:#00685b}#checks .done:before{content:"✓ "}#progress{float:right}#checks details{color:#52637a}</style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <b class="brand"
+          ><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#a599ff" stroke-width="5">
+            <path d="M2 25L14 5M10 28L23 6M20 28L30 11" /></svg
+          >Strata</b
+        ><span>Chart studio</span><small id="status" role="status">Connecting</small>
+      </nav>
+    </header>
+    <main><section id="checks" class="panel"><b id="progress">0 of 6</b><b>Offline phone check</b>
+    <ul><li data-test="feed">feed</li><li data-test="tap">tap</li><li data-test="pan">pan</li><li data-test="pinch">pinch</li><li data-test="rotate">rotate</li><li data-test="replay">replay</li></ul>
+    <details><summary>How to test</summary><p>Wait for a price change. Tap a candle near the center, drag sideways, then spread two fingers on the chart. Rotate the phone. In Feed lab, disconnect for three seconds and reconnect. All checks run locally. Replay uses a timer.</p></details></section>
+      <section class="heading">
+        <div class="symbol">
+          <i>&#8383;</i>
+          <div>
+            <h1>BTC / USD</h1>
+            <span>Simulated spot market</span>
+          </div>
+        </div>
+        <div><strong id="quote">...</strong><span id="delta">Last minute</span></div>
+        <div id="coverageCard"><span>Visible coverage</span><strong id="coverage">—</strong></div>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <div class="tools">
+            <div id="frames" role="group" aria-label="Timeframe">
+              <button data-s="60" aria-pressed="true" class="active">1m</button
+              ><button data-s="300" aria-pressed="false">5m</button
+              ><button data-s="900" aria-pressed="false">15m</button
+              ><button data-s="3600" aria-pressed="false">1h</button>
+            </div>
+            <button id="lens" aria-pressed="true" title="Show missing, repaired and corrected candles">
+              Integrity</button
+            ><button id="reset">Go live</button>
+          </div>
+          <div id="plot" aria-label="Interactive candlestick chart"></div>
+          <div class="legend">
+            <span>Missing <b id="missing">0</b></span
+            ><span>Backfilled <b id="backfilled">0</b></span>
+            <span>Corrected <b id="corrected">0</b></span
+            ><small id="coverageDetail"></small>
+          </div>
+          <div id="review" hidden>
+            <span>Match</span><span>Next 5 bars</span><button id="return">Back to selection</button>
+          </div>
+        </section>
+        <aside class="panel">
+          <div class="row">
+            <h2>Pattern echo</h2>
+            <button id="recent">Latest</button>
+          </div>
+          <p>Pick a candle to compare 12 closes. Select a match to inspect the next 5 bars.</p>
+          <b id="period"></b>
+          <div id="slots" role="img" aria-label="Selected window"></div>
+          <p id="reason"></p>
+          <button id="previous" hidden>Find previous complete window</button>
+          <svg id="paths" role="img" aria-label="Rebased price paths" viewBox="0 0 278 135"></svg>
+          <div class="row key"><span>Selected</span><span>Earlier matches</span></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Match (UTC)</th>
+                <th title="Root mean square difference in percentage points">Error (pp)</th>
+                <th>Next 5 bars</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="sample"></p>
+          <p id="note"></p>
+        </aside>
+        <section class="panel lab">
+          <div class="row">
+            <div>
+              <h2>Feed lab</h2>
+              <small id="metric"></small>
+            </div>
+            <button id="disconnect">Disconnect</button>
+          </div>
+          <div class="buttons">
+            <button id="duplicate">Duplicate</button><button id="correct">Correct past bar</button
+            ><button id="skip">Skip next bar</button><button disabled id="repair">Backfill</button>
+          </div>
+          <output id="log"
+            >One update per second. Each simulated minute has a forming price and a closing
+            revision.</output
+          >
+        </section>
+      </div>
+      <footer>
+        Drag to pan · Scroll or pinch to zoom · Tap to inspect
+        <span
+          >Focus the chart and use ← → to inspect, + / − to zoom, Enter to compare and Esc to go
+          live.</span
+        >
+      </footer>
+    </main>
+    <script type="module">const offline=true;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const floorTime = (t, s) => Math.floor(t / s) * s
+function lower(a, t) {
+  let i = 0,
+    j = a.length
+  while (i < j) {
+    const m = (i + j) >>> 1
+    if (a[m].time < t) i = m + 1
+    else j = m
+  }
+  return i
+}
+
+function clean({ time, open, high, low, close, revision = 0, final = true }, step) {
+  if (
+    !Number.isSafeInteger(time) ||
+    time < 0 ||
+    time > 8e12 ||
+    time % step ||
+    !Number.isSafeInteger(revision) ||
+    revision < 0 ||
+    typeof final !== 'boolean' ||
+    ![open, high, low, close].every(Number.isFinite) ||
+    high < Math.max(open, close) ||
+    low > Math.min(open, close)
+  )
+    throw new RangeError('Invalid aligned OHLC snapshot')
+  return { time, open, high, low, close, revision, count: 1, forming: !final }
+}
+
+class Store {
+  constructor(step = 60, limit = 100000) {
+    if (!Number.isSafeInteger(step) || step < 1 || !Number.isSafeInteger(limit) || limit < 1)
+      throw new RangeError('Invalid base interval or capacity')
+    this.step = this.frame = step
+    this.limit = limit
+    this.raw = []
+    this.bars = this.raw
+  }
+  history(rows) {
+    const unique = new Map()
+    for (const row of rows) {
+      const b = clean(row, this.step)
+      if ((unique.get(b.time)?.revision ?? -1) < b.revision) unique.set(b.time, b)
+    }
+    this.raw = Array.from(unique.values())
+      .sort((a, b) => a.time - b.time)
+      .slice(-this.limit)
+    this.setFrame(this.frame)
+  }
+  setFrame(s) {
+    if (!Number.isSafeInteger(s) || s < 1 || s % this.step) throw new RangeError('Invalid timeframe')
+    this.frame = s
+    // At native resolution the ordered snapshots are already the plotted bars.
+    if (s === this.step) {
+      this.bars = this.raw
+      return
+    }
+    this.bars = []
+    for (let i = 0; i < this.raw.length;) {
+      const b = this.aggregate(i)
+      this.bars.push(b)
+      i += b.count
+    }
+  }
+  aggregate(i) {
+    const first = this.raw[i],
+      time = floorTime(first.time, this.frame)
+    const b = { time, open: first.open, low: first.low, high: first.high, count: 0 }
+    for (; i < this.raw.length && this.raw[i].time < time + this.frame; i++) {
+      const r = this.raw[i]
+      b.low = Math.min(b.low, r.low)
+      b.high = Math.max(b.high, r.high)
+      b.close = r.close
+      b.count++
+      if (r.repaired) b.repaired = true
+      if (r.corrected) b.corrected = true
+      if (r.forming) b.forming = true
+    }
+    return b
+  }
+  refresh(t) {
+    const start = floorTime(t, this.frame),
+      i = lower(this.raw, start),
+      j = lower(this.bars, start)
+    const exists = this.bars[j]?.time === start
+    if (this.raw[i]?.time < start + this.frame) this.bars.splice(j, +exists, this.aggregate(i))
+    else if (exists) this.bars.splice(j, 1)
+  }
+  push(row) {
+    const r = clean(row, this.step),
+      a = this.raw,
+      i = lower(a, r.time),
+      old = a[i]
+    let status = 'append'
+    if (old?.time === r.time) {
+      if (old.revision > r.revision) return 'stale'
+      if (old.revision === r.revision)
+        return ['open', 'high', 'low', 'close', 'forming'].every((k) => old[k] === r[k])
+          ? 'duplicate'
+          : 'conflict'
+      r.repaired = old.repaired
+      r.corrected = i < a.length - 1 || old.corrected
+      status = i < a.length - 1 ? 'correction' : 'replace'
+      a[i] = r
+    } else {
+      if (!i && a.length === this.limit) return 'expired'
+      if (old) {
+        r.repaired = true
+        status = 'backfill'
+      }
+      a.splice(i, 0, r)
+      if (a.length > this.limit) {
+        const evicted = a.shift()
+        if (this.bars !== a) this.refresh(evicted.time)
+      }
+    }
+    if (this.bars !== a) this.refresh(r.time)
+    return status
+  }
+  coverage(b) {
+    const expected = Math.min(this.frame, this.raw.at(-1).time - b.time + this.step) / this.step
+    return {
+      ...b,
+      missing: expected - b.count,
+      partial: !!b.forming || expected < this.frame / this.step,
+    }
+  }
+  visible(left, right) {
+    return this.bars.slice(lower(this.bars, left), lower(this.bars, right)).map((b) => this.coverage(b))
+  }
+  // Count base intervals in visible buckets, even those without any candle.
+  // Never iterate through empty time or count slots after the last observation.
+  integrity(left, right, bars) {
+    const start = Math.max(Math.ceil(left / this.frame) * this.frame, this.bars[0]?.time ?? 0)
+    const stop = Math.min(
+      Math.ceil(right / this.frame) * this.frame,
+      (this.raw.at(-1)?.time ?? -this.step) + this.step
+    )
+    const expected = Math.max(0, (stop - start) / this.step)
+    let received = 0,
+      backfilled = 0,
+      corrected = 0
+    for (const b of bars) {
+      received += b.count
+      if (b.repaired) backfilled++
+      if (b.corrected) corrected++
+    }
+    return { expected, received, missing: expected - received, backfilled, corrected }
+  }
+}
+
+class View {
+  constructor() {
+    this.span = 90
+    this.follow = true
+    this.end = 0
+  }
+  sync(store, constrain = false) {
+    const a = store.bars,
+      s = store.frame
+    if (!a.length) return
+    const latest = a.at(-1).time + s * Math.max(3, Math.ceil(this.span * 0.055))
+    // Limit a drag at the first candle. A detached short series must not
+    // drift right with each tick while it grows to fill the viewport.
+    const earliest = a[0].time + s * (constrain ? this.span / 2 : 0)
+    this.end = this.follow ? latest : clamp(this.end, Math.min(earliest, latest), latest)
+  }
+  focus(store, start, length) {
+    this.follow = false
+    this.span = length + 16
+    this.end = start + (length + 7.5) * store.frame
+    this.sync(store, true)
+  }
+  setTimeframe(store, seconds) {
+    const center = this.end - (this.span * store.frame) / 2
+    store.setFrame(seconds)
+    if (this.follow || !store.bars.length) return
+    // The center of a zoomed-out chart can predate the entire series. In
+    // that case start with the earliest available window in the new frame.
+    const first = store.bars[0].time
+    this.end = center < first ? first + (this.span - 1) * seconds : center + (this.span * seconds) / 2
+    this.sync(store, true)
+  }
+  move(store, fraction, factor = 1, anchor = 0.5) {
+    const span = clamp(this.span * factor, 12, 1600)
+    this.end += store.frame * ((span - this.span) * (1 - anchor) + fraction * this.span)
+    this.span = span
+    this.follow = false
+    this.sync(store, true)
+  }
+}
+
+function scale(a, b, x, y) {
+  return {
+    map: (v) => x + ((v - a) / (b - a)) * (y - x),
+    invert: (p) => a + ((p - x) / (y - x)) * (b - a),
+  }
+}
+function ticks(lo, hi, n, minStep = 0) {
+  const d = Math.max(minStep, (hi - lo) / Math.max(1, n)),
+    unit = 10 ** Math.floor(Math.log10(d))
+  const step = [1, 2, 2.5, 5, 10].find((v) => v * unit >= d) * unit
+  const out = []
+  for (let i = Math.ceil(lo / step); i * step <= hi && out.length < 30; i++) out.push(i * step)
+  return out
+}
+
+const patternLength = 12,
+  outcomeLength = 5
+
+function complete(store, bar) {
+  return !bar.forming && bar.count === store.frame / store.step && bar.close > 0
+}
+
+// Inspect the target on the time axis, not by array offset. A missing
+// interval must occupy its own slot rather than pulling in an older close.
+function windowInfo(store, end) {
+  if (end == null) return []
+  const slots = []
+  const start = end - (patternLength - 1) * store.frame
+  let i = lower(store.bars, start)
+  for (let k = 0; k < patternLength; k++) {
+    const time = start + k * store.frame
+    const b = store.bars[i]?.time === time ? store.bars[i++] : null
+    let status = 'complete'
+    if (!b) {
+      status =
+        !store.bars.length || time < store.bars[0].time || time > store.bars.at(-1).time
+          ? 'outside'
+          : 'missing'
+    } else if (b.forming || b.count !== store.frame / store.step) {
+      status = store.coverage(b).missing ? 'missing' : 'forming'
+    } else if (b.close <= 0) status = 'nonpositive'
+    slots.push({ time, status, received: b?.count ?? 0, expected: store.frame / store.step })
+  }
+  return slots
+}
+
+function previousComplete(store, end) {
+  let run = 0
+  for (let i = lower(store.bars, end) - 1; i >= 0; i--) {
+    const b = store.bars[i]
+    if (run && store.bars[i + 1].time !== b.time + store.frame) run = 0
+    run = complete(store, b) ? run + 1 : 0
+    if (run === patternLength) return store.bars[i + run - 1].time
+  }
+  return null
+}
+
+// Distance in percentage points between paths rebased to their first close.
+function echo(store, end) {
+  const a = store.bars,
+    s = store.frame,
+    n = patternLength,
+    h = outcomeLength
+  const j = lower(a, end) - n + 1
+  if (
+    j < 0 ||
+    a[j + n - 1]?.time !== end ||
+    end - a[j].time !== (n - 1) * s ||
+    !a.slice(j, j + n).every((b) => complete(store, b))
+  )
+    return null
+  const path = (i) => a.slice(i, i + n).map((b) => 100 * (b.close / a[i].close - 1))
+  const target = path(j),
+    length = n + h
+  const scores = new Float64Array(Math.max(0, j - length + 1)).fill(Infinity)
+  let run = 0,
+    eligible = 0
+  for (let last = 0; last < j; last++) {
+    if (last && a[last].time !== a[last - 1].time + s) run = 0
+    run = complete(store, a[last]) ? run + 1 : 0
+    if (run < length) continue
+    eligible++
+    const i = last - length + 1
+    let sum = 0
+    for (let k = 0; k < n; k++) sum += (100 * (a[i + k].close / a[i].close - 1) - target[k]) ** 2
+    scores[i] = sum
+  }
+  // Three minimum scans avoid sorting every candidate. Exclude overlapping
+  // outcomes as well as paths, keeping the earliest match on an exact tie.
+  const matches = []
+  while (matches.length < 3) {
+    let best = Infinity,
+      i = -1
+    for (let k = 0; k < scores.length; k++) {
+      if (scores[k] < best) {
+        best = scores[k]
+        i = k
+      }
+    }
+    if (i < 0) break
+    const error = Math.sqrt(best / n)
+    matches.push({
+      i,
+      time: a[i].time,
+      error,
+      path: path(i),
+      outcome: 100 * (a[i + n + h - 1].close / a[i + n - 1].close - 1),
+    })
+    scores.fill(Infinity, Math.max(0, i - length + 1), i + length)
+  }
+  return { start: a[j].time, end, target, matches, eligible, excluded: scores.length - eligible }
+}
+
+
+
+const up = '#008976',
+  down = '#df5264',
+  amber = '#bc7205',
+  ink = '#192942'
+const stamp = (t, long, seconds = false) =>
+  new Date(t * 1000)
+    .toISOString()
+    .slice(long ? 5 : 11, seconds ? 19 : 16)
+    .replace('T', ' ')
+function layout(store, view, w, h, digits) {
+  const width = Math.max(1, w - 64 - digits * 6)
+  // Only a live viewport refits. Manual zoom and historical windows keep their span.
+  if (view.follow) view.span = clamp(Math.floor(width / 7.5), 12, 90)
+  view.sync(store)
+  const step = store.frame,
+    right = view.end,
+    left = right - view.span * step
+  const inset = h < 150 ? 0 : w < 680 ? 72 : 44
+  const height = Math.max(1, h - 32 - inset)
+  const from = left - step / 2,
+    to = right + step / 2
+  const bars = store.visible(from, to)
+  const integrity = store.integrity(from, to, bars)
+  const x = scale(left, right, 0, width)
+  let lo = Infinity,
+    hi = -Infinity
+  for (const b of bars) {
+    lo = Math.min(lo, b.low)
+    hi = Math.max(hi, b.high)
+  }
+  if (!bars.length) {
+    lo = 0
+    hi = 1
+  }
+  const pad = Math.max((hi - lo) * 0.12, 10 ** -digits * 2)
+  const y = scale(lo - pad, hi + pad, height, 0)
+  return {
+    width,
+    height,
+    bars,
+    integrity,
+    x,
+    y,
+    step,
+    pitch: width / view.span,
+    left,
+    right,
+    digits,
+    inset,
+    fullWidth: w,
+  }
+}
+
+function draw(c, g, store, lens, selected) {
+  const { width: w, height: h, bars, x, y, step, pitch, left, right, digits } = g
+  const price = (v) => v.toFixed(digits)
+  c.save()
+  c.translate(0, g.inset)
+  c.font = '11px Consolas, monospace'
+  c.textBaseline = 'middle'
+  c.fillStyle = '#fff'
+  c.fillRect(0, -g.inset, g.fullWidth, h + g.inset + 33)
+  for (const p of ticks(y.invert(h), y.invert(0), Math.floor(h / 61), 10 ** -digits)) {
+    const py = Math.round(y.map(p))
+    if (py < 8 || py > h - 8) continue
+    c.fillStyle = '#edf0f4'
+    c.fillRect(0, py, w, 1)
+    c.fillStyle = '#677588'
+    c.fillText(price(p), w + 9, py)
+  }
+  const min = ((right - left) * (step >= 3600 ? 116 : 82)) / w
+  const stride =
+    [
+      1, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400, 172800,
+      604800,
+    ].find((v) => v >= min) || Math.ceil(min / 86400) * 86400
+  for (let t = floorTime(left, stride) + stride; t < right; t += stride) {
+    const px = Math.round(x.map(t))
+    c.fillStyle = '#f1f3f6'
+    c.fillRect(px, 0, 1, h)
+    c.fillStyle = '#677588'
+    const label = stamp(t, step >= 3600 || stride >= 86400 || t % 86400 === 0, stride < 60)
+    const half = c.measureText(label).width / 2
+    if (px > half && px < w - half) c.fillText(label, px - half, h + 16)
+  }
+  c.save()
+  c.beginPath()
+  c.rect(0, 0, w, h)
+  c.clip()
+  if (selected) {
+    const start = x.map(selected.start) - pitch / 2
+    const band = (left, count, color) => {
+      c.fillStyle = color + '12'
+      c.fillRect(left, 0, count * pitch, h)
+      c.fillStyle = color
+      c.fillRect(left, 0, count * pitch, 3)
+    }
+    band(start, patternLength, selected.historical ? '#346caf' : '#7162d8')
+    if (selected.historical) band(start + patternLength * pitch, outcomeLength, '#16817c')
+  }
+  if (lens && store.bars.length) {
+    const first = store.bars[0].time,
+      last = store.bars.at(-1).time
+    const occupied = new Set(bars.map((b) => b.time))
+    const start = Math.max(first, Math.ceil((left - step / 2) / step) * step)
+    const stop = Math.min(last, right + step / 2)
+    for (let t = start; t <= stop; t += step) {
+      if (occupied.has(t) || t === right + step / 2) continue
+      const px = x.map(t) - pitch / 2
+      c.fillStyle = '#fff3d9'
+      c.fillRect(px, 0, pitch, h)
+      c.fillStyle = amber
+      c.fillRect(px, h - 4, pitch, 4)
+    }
+    for (const b of bars) {
+      if (b.missing || b.repaired || b.corrected) {
+        const px = x.map(b.time)
+        c.fillStyle = b.missing ? amber : b.corrected ? '#7862c9' : '#2d83d6'
+        c.beginPath()
+        c.arc(px, h - 8, 3, 0, 7)
+        c.fill()
+      }
+    }
+  }
+  for (const b of bars) {
+    const px = Math.round(x.map(b.time)),
+      a = y.map(b.open),
+      z = y.map(b.close)
+    const body = Math.max(1, Math.round(pitch * 0.68))
+    c.fillStyle = b.close >= b.open ? up : down
+    c.fillRect(px, y.map(b.high), 1, Math.max(1, y.map(b.low) - y.map(b.high)))
+    c.fillRect(px - Math.floor(body / 2), Math.min(a, z), body, Math.max(1, Math.abs(a - z)))
+  }
+  c.restore()
+  const b = bars.at(-1)
+  if (b && b.time === store.bars.at(-1).time) {
+    const py = y.map(b.close)
+    c.fillStyle = b.close >= b.open ? up : down
+    for (let i = 0; i < w; i += 6) c.fillRect(i, py, 3, 1)
+    const center = clamp(py, 11, h - 11)
+    c.fillRect(w, center - 11, 64 + digits * 6, 22)
+    c.fillStyle = 'white'
+    c.fillText(price(b.close), w + 8, center)
+  }
+  if (!bars.length) {
+    c.fillStyle = ink
+    c.fillText('No data in view', 12, h / 2)
+  }
+  c.restore()
+}
+
+function barStatus(b, selected, lens) {
+  if (!b) return 'No observation'
+  const state = selected ? 'Selected' : ''
+  if (!lens) return state
+  const flags = []
+  if (b.missing) flags.push(b.missing + ' missing')
+  if (b.partial) flags.push('In progress')
+  if (b.repaired) flags.push('Backfilled')
+  if (b.corrected) flags.push('Corrected')
+  if (!flags.length && state) flags.push(state)
+  if (b.count > 1 || b.missing) flags.push(b.count + ' received')
+  return flags.join(' · ') || 'Complete'
+}
+
+function readout(c, g, b, time, selected, lens) {
+  const { inset, fullWidth: w, digits, step } = g
+  const compact = inset === 72
+  const pad = compact ? 10 : 14
+  c.fillStyle = selected ? '#f4f2ff' : '#f7f9fc'
+  c.fillRect(0, 0, w, inset)
+  c.fillStyle = '#e3e8f0'
+  c.fillRect(0, inset - 1, w, 1)
+  c.textBaseline = 'middle'
+  c.font = '600 11px system-ui, sans-serif'
+  if (time == null) {
+    c.fillStyle = ink
+    c.fillText('No candles in view', pad, inset / 2)
+    return
+  }
+  const title = stamp(time, true, step < 60) + ' UTC'
+  const status = barStatus(b, selected, lens)
+  const mid = compact ? 14 : inset / 2
+  c.fillStyle = selected ? '#5545bd' : '#53647c'
+  c.fillText(title, pad, mid, compact ? w * 0.44 : 120)
+  c.textAlign = 'right'
+  c.fillStyle = b?.missing || !b ? '#965702' : '#53647c'
+  c.fillText(status, w - pad, mid, compact ? w * 0.46 : 154)
+  c.textAlign = 'left'
+  if (!b) return
+  const left = compact ? pad : 148
+  const cell = (w - left - (compact ? pad : 176)) / 4
+  for (const [i, key] of ['Open', 'High', 'Low', 'Close'].entries()) {
+    const x = left + i * cell
+    c.font = '500 11px system-ui, sans-serif'
+    c.fillStyle = '#586981'
+    c.fillText(key, x, inset - 33, cell - 4)
+    c.font = '600 13px system-ui, sans-serif'
+    c.fillStyle = key === 'Close' ? (b.close >= b.open ? '#007464' : '#c5364e') : ink
+    c.fillText(b[key.toLowerCase()].toFixed(digits), x, inset - 14, cell - 4)
+  }
+}
+
+function inspect(c, g, point, store, lens) {
+  const { x, y, width: w, height: h, step, digits } = g
+  c.clearRect(0, 0, g.fullWidth, h + 33 + g.inset)
+  const active = point && point.x >= 0 && point.x <= w && point.y >= g.inset && point.y <= h + g.inset
+  const time = active ? Math.round(x.invert(point.x) / step) * step : g.bars.at(-1)?.time
+  const b = active ? store.visible(time, time + step)[0] : g.bars.at(-1)
+  c.save()
+  if (g.inset) readout(c, g, b, time, active, lens)
+  if (!active) {
+    c.restore()
+    return
+  }
+  c.translate(0, g.inset)
+  const px = x.map(time),
+    py = point.y - g.inset
+  c.strokeStyle = '#76849b'
+  c.setLineDash([4, 4])
+  c.beginPath()
+  c.moveTo(px, 0)
+  c.lineTo(px, h)
+  c.moveTo(0, py)
+  c.lineTo(w, py)
+  c.stroke()
+  c.font = '11px Consolas, monospace'
+  c.textBaseline = 'middle'
+  function tag(x, y, label) {
+    c.fillStyle = ink
+    c.fillRect(x, y, c.measureText(label).width + 16, 22)
+    c.fillStyle = 'white'
+    c.fillText(label, x + 8, y + 11)
+  }
+  tag(w, clamp(py - 11, 0, h - 22), y.invert(py).toFixed(digits))
+  if (g.inset) {
+    c.restore()
+    return
+  }
+  const label = stamp(time, true, step < 60) + ' UTC',
+    labelWidth = c.measureText(label).width + 16
+  tag(clamp(px - labelWidth / 2, 0, w - labelWidth), h, label)
+  const lines = b
+    ? [
+        'O ' + b.open.toFixed(digits) + '  H ' + b.high.toFixed(digits),
+        'L ' + b.low.toFixed(digits) + '  C ' + b.close.toFixed(digits),
+      ]
+    : ['No observation']
+  if (lens && b)
+    lines.push(
+      b.count + ' received, ' + b.missing + ' missing' + (b.partial ? ' (open)' : ''),
+      [b.repaired ? 'Backfilled' : '', b.corrected ? 'Corrected' : ''].filter(Boolean).join(' ')
+    )
+  lines.filter(Boolean).forEach((v, i) => tag(px > w / 2 ? 6 : Math.max(6, w - 190), 8 + i * 22, v))
+  c.restore()
+}
+
+
+
+
+function createChart(host, options = {}) {
+  const { interval = 60, capacity = 100000, precision = 2, onSelect, onRender } = options
+  if (!Number.isInteger(precision) || precision < 0 || precision > 10)
+    throw new RangeError('Invalid precision')
+  const store = new Store(interval, capacity),
+    view = new View()
+  const doc = host.ownerDocument,
+    win = doc.defaultView
+  const root = doc.createElement('div')
+  root.style.cssText = 'position:relative;width:100%;height:100%;overflow:hidden'
+  function layer() {
+    const el = doc.createElement('canvas')
+    el.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y'
+    root.append(el)
+    return el.getContext('2d')
+  }
+  const base = layer(),
+    overlay = layer(),
+    el = overlay.canvas
+  const instructions =
+    'Candlestick chart. Arrow keys inspect candles. Plus and minus zoom. Enter selects. Escape returns to live.'
+  el.tabIndex = 0
+  el.setAttribute('role', 'group')
+  el.setAttribute('aria-label', instructions)
+  base.canvas.setAttribute('aria-hidden', 'true')
+  el.style.outlineOffset = '-3px'
+  el.style.cursor = 'crosshair'
+  host.append(root)
+  let width,
+    height,
+    ratio,
+    raf = 0,
+    dead = false,
+    dirty = true,
+    geometry,
+    point,
+    selection,
+    lens = true
+  let comparison
+  function paint() {
+    raf = 0
+    const start = performance.now(),
+      changed = dirty
+    if (dirty) {
+      geometry = layout(store, view, width, height, precision)
+      draw(base, geometry, store, lens, selection)
+      dirty = false
+    }
+    // Keep a tap on the chosen candle as the live feed or screen size changes.
+    if (point?.time != null) {
+      point.x = geometry.x.map(point.time)
+      if (point.keyboard) {
+        const bar = store.visible(point.time, point.time + store.frame)[0]
+        point.y = geometry.inset + (bar ? geometry.y.map(bar.close) : geometry.height / 2)
+        const value = bar
+          ? `Open ${bar.open.toFixed(precision)}, high ${bar.high.toFixed(precision)}, low ${bar.low.toFixed(precision)}, close ${bar.close.toFixed(precision)}, ${bar.missing} missing`
+          : 'No observation'
+        el.setAttribute('aria-label', new Date(point.time * 1000).toISOString() + ' ' + value)
+      }
+    }
+    if (!point?.keyboard && el.getAttribute('aria-label') !== instructions)
+      el.setAttribute('aria-label', instructions)
+    inspect(overlay, geometry, point, store, lens)
+    if (changed)
+      onRender?.({
+        milliseconds: performance.now() - start,
+        visible: geometry.bars.length,
+        integrity: geometry.integrity,
+        retained: store.raw.length,
+        following: view.follow,
+      })
+  }
+  function request(full = true) {
+    if (dead) return
+    dirty ||= full
+    if (!raf) raf = win.requestAnimationFrame(paint)
+  }
+  function resize(w = host.clientWidth, h = host.clientHeight) {
+    if (dead) return
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w < 0 || h < 0)
+      throw new RangeError('Invalid size')
+    const initial = width == null
+    w = Math.max(1, w)
+    h = Math.max(1, h)
+    const dpr = win.devicePixelRatio || 1
+    if (w === width && h === height && dpr === ratio) return
+    width = w
+    height = h
+    ratio = dpr
+    root.style.width = width + 'px'
+    root.style.height = height + 'px'
+    for (const ctx of [base, overlay]) {
+      ctx.canvas.width = Math.round(width * ratio)
+      ctx.canvas.height = Math.round(height * ratio)
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+    }
+    if (initial) return request()
+    // Changing the backing sizes erases both layers. Repaint before the
+    // browser composites this resize, even inside a ResizeObserver callback.
+    win.cancelAnimationFrame(raf)
+    dirty = true
+    paint()
+  }
+  let hostWidth = host.clientWidth,
+    hostHeight = host.clientHeight
+  const observer = new win.ResizeObserver(() => {
+    if (
+      host.clientWidth !== hostWidth ||
+      host.clientHeight !== hostHeight ||
+      ratio !== win.devicePixelRatio
+    ) {
+      hostWidth = host.clientWidth
+      hostHeight = host.clientHeight
+      resize()
+    }
+  })
+  observer.observe(host)
+  resize()
+  const events = new win.AbortController(),
+    points = new Map()
+  const listen = (type, fn) => el.addEventListener(type, fn, { signal: events.signal, passive: false })
+  listen('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !geometry || !store.bars.length) return
+    const { key } = e
+    if (!['ArrowLeft', 'ArrowRight', '+', '=', '-', 'Enter', 'Escape'].includes(key)) return
+    e.preventDefault()
+    if (key === 'Escape') {
+      reset()
+      options.onReset?.()
+      return
+    }
+    if (key === 'Enter') {
+      if (point?.keyboard) onSelect?.(point.time)
+      return
+    }
+    if (key === '+' || key === '=' || key === '-') {
+      const anchor = point?.keyboard ? clamp(geometry.x.map(point.time) / geometry.width, 0, 1) : 0.5
+      view.move(store, 0, key === '-' ? 1.25 : 0.8, anchor)
+      request()
+      return
+    }
+    const delta = key === 'ArrowLeft' ? -1 : 1
+    const first = store.bars[0].time,
+      last = store.bars.at(-1).time
+    const candidate = point?.keyboard
+      ? point.time + delta * store.frame
+      : ((delta < 0 ? geometry.bars.at(-1)?.time : geometry.bars[0]?.time) ??
+        Math.floor(geometry.right / store.frame) * store.frame)
+    const time = clamp(candidate, first, last)
+    view.follow = false
+    view.end = clamp(view.end, time + store.frame, time + (view.span - 1) * store.frame)
+    point = { time, keyboard: true }
+    request()
+  })
+  function local(e) {
+    const r = el.getBoundingClientRect()
+    return { x: ((e.clientX - r.left) * width) / r.width, y: ((e.clientY - r.top) * height) / r.height }
+  }
+  let origin, moved
+  listen('pointerdown', (e) => {
+    if (e.button !== 0) return
+    const start = local(e)
+    if (geometry && start.y < geometry.inset) return
+    el.setPointerCapture(e.pointerId)
+    point = origin = start
+    points.set(e.pointerId, point)
+    moved = points.size > 1
+    request(false)
+  })
+  function gesture() {
+    const [a, b] = points.values()
+    return b
+      ? { x: (a.x + b.x) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+      : { x: a.x, d: 1 }
+  }
+  listen('pointermove', (e) => {
+    point = local(e)
+    if (geometry && points.has(e.pointerId)) {
+      const prev = gesture(),
+        w = geometry.width
+      points.set(e.pointerId, point)
+      const next = gesture()
+      moved ||= Math.hypot(point.x - origin.x, point.y - origin.y) > 4
+      if (moved) {
+        view.move(store, (prev.x - next.x) / w, prev.d / next.d, clamp(next.x / w, 0, 1))
+        point = null
+      }
+    }
+    request(!point)
+  })
+  function release(e) {
+    if (!points.delete(e.pointerId)) return
+    if (
+      e.type === 'pointerup' &&
+      !moved &&
+      geometry &&
+      point &&
+      point.x >= 0 &&
+      point.y >= geometry.inset &&
+      point.x < geometry.width &&
+      point.y < geometry.inset + geometry.height
+    ) {
+      const t = Math.round(geometry.x.invert(point.x) / store.frame) * store.frame
+      if (e.pointerType === 'touch') point.time = t
+      onSelect?.(t)
+    }
+    if (e.type !== 'pointerup') point = null
+    request(false)
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) listen(type, release)
+  listen('pointerleave', (e) => {
+    if (e.pointerType !== 'touch' && !points.size) {
+      point = null
+      request(false)
+    }
+  })
+  listen('wheel', (e) => {
+    if (!geometry) return
+    const cursor = local(e)
+    if (cursor.y < geometry.inset) return
+    e.preventDefault()
+    point = cursor
+    view.move(
+      store,
+      0,
+      Math.exp(clamp(e.deltaY * (e.deltaMode ? 0.04 : 0.002), -0.6, 0.6)),
+      clamp(point.x / geometry.width, 0, 1)
+    )
+    request()
+  })
+  function reset() {
+    active()
+    view.follow = true
+    view.span = 90
+    point = null
+    selection = comparison && { start: comparison.start }
+    request()
+  }
+  function active() {
+    if (dead) throw new Error('Chart destroyed')
+  }
+  return {
+    setData(rows) {
+      active()
+      store.history(rows)
+      comparison = null
+      reset()
+    },
+    update(row) {
+      active()
+      const status = store.push(row)
+      if (!['expired', 'duplicate', 'stale', 'conflict'].includes(status)) request()
+      return status
+    },
+    setTimeframe(seconds) {
+      active()
+      view.setTimeframe(store, seconds)
+      comparison = selection = point = null
+      request()
+    },
+    setIntegrity(enabled) {
+      active()
+      lens = enabled
+      request()
+    },
+    windowInfo(end = store.bars.at(-2)?.time) {
+      active()
+      return windowInfo(store, end)
+    },
+    previousComplete(end = store.bars.at(-2)?.time) {
+      active()
+      return end == null ? null : previousComplete(store, end)
+    },
+    compare(end = store.bars.at(-2)?.time) {
+      active()
+      const result = end == null ? null : echo(store, end)
+      comparison = result && { start: result.start, matches: result.matches.map((m) => m.time) }
+      selection = result && { start: result.start }
+      request()
+      return result
+    },
+    focusMatch(index = null) {
+      active()
+      const start = index === null ? comparison?.start : comparison?.matches[index]
+      if (!Number.isFinite(start) || !store.bars.length || start < store.bars[0].time) return false
+      const historical = index !== null
+      selection = { start, historical }
+      view.focus(store, start, patternLength + (historical ? outcomeLength : 0))
+      point = null
+      request()
+      return true
+    },
+    reset,
+    resize,
+    destroy() {
+      if (dead) return
+      dead = true
+      events.abort()
+      observer.disconnect()
+      points.clear()
+      win.cancelAnimationFrame(raf)
+      root.remove()
+      store.history([])
+      geometry = comparison = selection = null
+      base.canvas.width = overlay.canvas.width = 0
+    },
+  }
+}
+
+// A reproducible continuous market. One snapshot per second, two snapshots
+// per simulated minute. Only finalized candles participate in comparisons.
+function createMarket(now = Date.now()) {
+  const stream = String(now)
+  let seed = 419
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const history = []
+  let time = Math.floor(now / 60000) * 60 - 3600 * 60
+  let close = 67351
+  function tick() {
+    const last = history.at(-1)
+    const opening = !last || last.final
+    if (opening) time += 60
+    const open = opening ? close : last.open
+    close += 72 * (random() - 0.49) + 7 * Math.sin(time / 490)
+    const bar = {
+      time,
+      open,
+      close,
+      high: Math.max(opening ? open : last.high, close + random() * 24),
+      low: Math.min(opening ? open : last.low, close - random() * 24),
+      revision: opening ? 1 : 2,
+      final: !opening,
+    }
+    if (opening) history.push(bar)
+    else history[history.length - 1] = bar
+    if (history.length > 7200) history.shift()
+    return bar
+  }
+  for (let i = 0; i < 7200; i++) tick()
+  history.splice(-33, 2)
+  function snapshot(since, previousStream) {
+    // A server restart changes the data generation, even if timestamps overlap.
+    const reset =
+      previousStream !== stream ||
+      !Number.isSafeInteger(since) ||
+      since < history[0].time ||
+      since > time
+    const rows = reset ? history.slice() : history.filter((b) => b.time >= since - 120 * 60)
+    return { stream, reset, rows }
+  }
+  return { tick, snapshot }
+}
+
+
+
+// Same snapshots as the WebSocket demo, with a local timer for file://.
+const market = createMarket()
+let connected
+const clock = setInterval(() => {
+  const rows = [market.tick()]
+  connected?.onmessage?.({ data: JSON.stringify({ rows }) })
+}, 1000)
+window.addEventListener('pagehide', () => clearInterval(clock), { once: true })
+
+function openFeed(since, stream) {
+  const packet = market.snapshot(since, stream)
+  const link = {
+    close() {
+      if (connected === link) connected = null
+      link.onclose?.()
+    },
+  }
+  connected = link
+  queueMicrotask(() => {
+    if (connected === link) link.onmessage?.({ data: JSON.stringify(packet) })
+  })
+  return link
+}
+
+
+
+const $ = (id) => document.getElementById(id)
+const log = (t) => ($('log').textContent = t)
+const date = (t) => new Date(t * 1000).toISOString().slice(5, 16).replace('T', ' ')
+let frame = 60,
+  pinned,
+  latest,
+  socket,
+  stream,
+  retry,
+  paused = false,
+  skip = false,
+  hole,
+  delay = 500,
+  reviewTime
+const recent = new Map()
+const chart = createChart($('plot'), {
+  onReset: () => {
+    pinned = undefined
+    compare()
+  },
+  onSelect: (t) => {
+    pinned = t
+    compare()
+  },
+  onRender: ({ milliseconds, visible, retained, following, integrity }) => {
+    $('metric').textContent =
+      visible + ' visible / ' + retained + ' stored / ' + milliseconds.toFixed(2) + ' ms'
+    $('reset').textContent = following ? 'Reset' : 'Go live'
+    const { received, expected, missing, backfilled, corrected } = integrity
+    $('coverage').textContent = expected
+      ? (missing ? Math.min(99.9, (received / expected) * 100).toFixed(1) : '100') + '%'
+      : '—'
+    $('coverage').className = missing ? 'warn' : 'pos'
+    $('coverageDetail').textContent = received + ' / ' + expected + ' min in view'
+    $('missing').textContent = missing
+    $('backfilled').textContent = backfilled
+    $('corrected').textContent = corrected
+  },
+})
+function describeWindow(result) {
+  const slots = chart.windowInfo(pinned)
+  const firstProblem = slots.find((s) => s.status !== 'complete')
+  const count = slots.filter((s) => s.status === 'complete').length
+  const label = count + ' of 12 complete'
+  $('slots').setAttribute('aria-label', label)
+  if (!$('slots').childElementCount) {
+    for (let i = 0; i < 12; i++) $('slots').append(document.createElement('span'))
+  }
+  Array.from($('slots').children).forEach((node, i) => {
+    const slot = slots[i]
+    node.className = slot?.status ?? 'outside'
+    node.title = slot
+      ? date(slot.time) + ' UTC · ' + slot.received + '/' + slot.expected + ' min · ' + slot.status
+      : 'No history'
+  })
+  $('reason').hidden = !!result
+  $('previous').hidden = !!result || !slots.length
+  $('sample').hidden = !result
+  if (result) {
+    $('period').textContent = date(result.start) + ' – ' + date(result.end) + ' UTC'
+    $('sample').textContent =
+      result.eligible.toLocaleString('en-US') +
+      ' eligible windows · ' +
+      result.excluded.toLocaleString('en-US') +
+      ' excluded'
+    $('note').textContent = result.matches.length
+      ? 'Lower error means a closer fit. Values are in percentage points. Outcomes show historical moves only.'
+      : 'No earlier complete 17-bar sample. Try a shorter timeframe or a later endpoint.'
+    return
+  }
+  $('period').textContent = label
+  const why = {
+    forming: 'is still forming. The comparison will refresh as data arrives.',
+    missing: 'has missing data. The comparison requires 12 consecutive complete candles.',
+    outside: 'is outside the available history.',
+    nonpositive: 'has a nonpositive close. Percentage comparison needs positive closes.',
+  }
+  $('reason').textContent = firstProblem
+    ? date(firstProblem.time) + ' UTC ' + why[firstProblem.status]
+    : 'Waiting for enough price history.'
+  $('note').textContent =
+    'A comparison also excludes older matches with gaps in the following five candles.'
+}
+$('previous').onclick = () => {
+  const time = chart.previousComplete(pinned)
+  if (time == null) {
+    $('reason').textContent =
+      'No earlier complete window. Choose a shorter timeframe or load more history.'
+    $('previous').hidden = true
+    return
+  }
+  pinned = time
+  compare()
+  chart.focusMatch()
+  if (matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
+}
+function showMatch(result, index, scroll = true) {
+  if (!chart.focusMatch(index)) return
+  pinned = result.end
+  reviewTime = result.matches[index].time
+  $('review').hidden = false
+  document.querySelectorAll('tbody button').forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(index === i))
+    $('paths').children[i].setAttribute('stroke', index === i ? '#346caf' : '#c9d4e3')
+  })
+  if (scroll && matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
+}
+function compare(keepReview = false) {
+  if (!keepReview) reviewTime = undefined
+  $('review').hidden = true
+  const result = chart.compare(pinned)
+  const body = document.querySelector('tbody')
+  const count = result?.matches.length ?? 0
+  while (body.rows.length > count) body.deleteRow(-1)
+  document.querySelector('aside').classList.toggle('empty', !result)
+  $('paths').replaceChildren()
+  describeWindow(result)
+  if (!result) {
+    reviewTime = undefined
+    return
+  }
+  const paths = [...result.matches.map((m) => m.path), result.target]
+  const lo = Math.min(...paths.flat()),
+    hi = Math.max(...paths.flat())
+  for (const p of paths) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
+    line.setAttribute(
+      'points',
+      p.map((v, i) => [6 + i * 24, 125 - ((v - lo) * 114) / (hi - lo || 1)].join(',')).join(' ')
+    )
+    line.setAttribute('stroke', p === result.target ? '#6551d9' : '#a5b6ca')
+    line.setAttribute('stroke-width', p === result.target ? '3' : '1.6')
+    line.setAttribute('fill', 'none')
+    $('paths').append(line)
+  }
+  for (const [index, m] of result.matches.entries()) {
+    // Keep the button nodes stable so live updates don't steal keyboard focus.
+    let row = body.rows[index]
+    if (!row) {
+      row = body.insertRow()
+      row.insertCell().append(document.createElement('button'))
+      row.insertCell()
+      row.insertCell()
+    }
+    const button = row.querySelector('button')
+    button.textContent = date(m.time)
+    button.setAttribute('aria-label', 'Inspect match from ' + date(m.time) + ' UTC')
+    button.setAttribute('aria-pressed', 'false')
+    button.onclick = () => showMatch(result, index)
+    row.cells[1].textContent = m.error.toFixed(3)
+    const outcome = row.cells[2]
+    outcome.textContent = (m.outcome >= 0 ? '+' : '') + m.outcome.toFixed(2) + '%'
+    outcome.className = m.outcome >= 0 ? 'pos' : 'neg'
+  }
+  const selected = result.matches.findIndex((m) => m.time === reviewTime)
+  if (selected >= 0) showMatch(result, selected, false)
+  else if (reviewTime != null) {
+    reviewTime = undefined
+    chart.focusMatch()
+  }
+}
+$('return').onclick = () => {
+  compare()
+  chart.focusMatch()
+}
+function goLive() {
+  chart.reset()
+  pinned = undefined
+  compare()
+}
+$('recent').onclick = goLive
+$('frames').onclick = (e) => {
+  if (!e.target.dataset.s) return
+  frame = Number(e.target.dataset.s)
+  document.querySelectorAll('#frames button').forEach((b) => {
+    b.classList.toggle('active', b === e.target)
+    b.setAttribute('aria-pressed', String(b === e.target))
+  })
+  chart.setTimeframe(frame)
+  pinned = undefined
+  compare()
+}
+$('lens').onclick = () => {
+  const on = $('lens').getAttribute('aria-pressed') !== 'true'
+  $('lens').setAttribute('aria-pressed', on)
+  document.querySelector('.legend').style.visibility = on ? 'visible' : 'hidden'
+  $('coverageCard').style.visibility = on ? 'visible' : 'hidden'
+  chart.setIntegrity(on)
+}
+$('reset').onclick = goLive
+function remember(b) {
+  if ((recent.get(b.time)?.revision ?? -1) >= b.revision) return
+  recent.set(b.time, b)
+  if (!latest || b.time >= latest.time) latest = b
+  for (const t of recent.keys()) if (t < latest.time - 18000) recent.delete(t)
+}
+function connect() {
+  const ws = (socket = openFeed(latest?.time ?? 0, stream))
+  ws.onmessage = (e) => {
+    if (ws !== socket || paused) return
+    delay = 500
+    $('status').className = 'online'
+    $('status').textContent = 'Offline simulation'
+    const packet = JSON.parse(e.data)
+    const { reset, rows } = packet
+    if (packet.stream) stream = packet.stream
+    const prev = latest?.time
+    let comparisonChanged = false
+    if (reset) {
+      if (prev != null) log('Feed history refreshed. Live view restored.')
+      chart.setData(rows)
+      recent.clear()
+      latest = pinned = hole = undefined
+      skip = false
+      rows.slice(-301).forEach(remember)
+    } else {
+      let recovered = 0
+      for (const b of rows) {
+        // Withhold every revision of the same timestamp until repair or replay.
+        if (rows.length === 1 && ((skip && b.time > latest.time) || hole?.time === b.time)) {
+          skip = false
+          hole = b
+          log('Withheld ' + date(b.time) + ' UTC. The next bar reveals the gap.')
+          return
+        }
+        const status = chart.update(b)
+        // A selected bucket can become complete on an ordinary single tick.
+        // Older repairs can also change the set of eligible historical matches.
+        if (
+          status === 'backfill' ||
+          status === 'correction' ||
+          (pinned != null &&
+            b.time >= pinned &&
+            b.time < pinned + frame &&
+            (status === 'append' || status === 'replace'))
+        ) {
+          comparisonChanged = true
+        }
+        if (status === 'backfill' || status === 'append') recovered++
+        remember(b)
+        if (b.time === hole?.time) hole = undefined
+      }
+      if (rows.length > 1)
+        log(
+          `Replayed ${rows.length} snapshots. Restored ${recovered} ${recovered === 1 ? 'bar' : 'bars'}.`
+        )
+    }
+    if (hole && $('repair').disabled && latest.time > hole.time)
+      log('Gap at ' + date(hole.time) + ' UTC. Select Backfill to restore the missing bar.')
+    $('repair').disabled = !hole || latest.time <= hole.time
+    $('skip').disabled = !!hole || skip
+    $('quote').textContent = latest.close.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+    const change = (latest.close / latest.open - 1) * 100
+    $('delta').textContent =
+      (change >= 0 ? '+' : '') +
+      change.toFixed(3) +
+      '% · ' +
+      (latest.final === false ? 'Forming' : 'Closed')
+    $('delta').className = change >= 0 ? 'pos' : 'neg'
+    if (
+      reset ||
+      comparisonChanged ||
+      rows.length > 1 ||
+      (pinned == null && Math.floor(prev / frame) !== Math.floor(latest.time / frame))
+    )
+      compare(!reset)
+  }
+  ws.onclose = () => {
+    if (ws !== socket || paused) return
+    $('status').className = ''
+    $('status').textContent = 'Reconnecting'
+    retry = setTimeout(connect, delay)
+    delay = Math.min(8000, delay * 2)
+  }
+}
+$('disconnect').onclick = () => {
+  paused = !paused
+  $('disconnect').textContent = paused ? 'Reconnect' : 'Disconnect'
+  clearTimeout(retry)
+  if (paused) {
+    socket.close()
+    $('status').className = ''
+    $('status').textContent = 'Offline'
+    log('Stream paused. Reconnect to replay missed bars.')
+  } else connect()
+}
+$('duplicate').onclick = () => {
+  if (latest) log('Latest snapshot: ' + chart.update(latest) + '. No redraw requested.')
+}
+$('correct').onclick = () => {
+  if (!latest) return
+  const old = recent.get(latest.time - 3 * 60)
+  if (!old) return log('Past snapshot unavailable.')
+  const b = { ...old, revision: old.revision + 1, high: old.high + 40 }
+  log(date(b.time) + ' UTC: ' + chart.update(b) + ', revised high ' + b.high.toFixed(2))
+  remember(b)
+  compare(true)
+}
+$('skip').onclick = () => {
+  skip = true
+  $('skip').disabled = true
+  log('Waiting for next snapshot...')
+}
+$('repair').onclick = () => {
+  if (!hole) return
+  log(date(hole.time) + ' UTC: ' + chart.update(hole))
+  remember(hole)
+  hole = undefined
+  $('repair').disabled = true
+  $('skip').disabled = false
+  compare(true)
+}
+connect()
+window.addEventListener(
+  'pagehide',
+  () => {
+    paused = true
+    clearTimeout(retry)
+    socket.close()
+    chart.destroy()
+  },
+  { once: true }
+)
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) location.reload()
+})
+
+
+  const seen = new Set()
+  function mark(name) {
+    if (seen.has(name)) return
+    seen.add(name)
+    document.querySelector('[data-test="'+name+'"]').classList.add('done')
+    $('progress').textContent = seen.size + ' of 6'
+    if (!offline) fetch('/result/'+name, {method:'POST'}).catch(()=>{})
+  }
+  const touched = new Set()
+  let gesture, initialPeriod, startCount, startX
+  const count = () => parseInt($('metric').textContent)
+  $('plot').addEventListener('pointerdown', e => {
+    if(e.pointerType !== 'touch') return
+    touched.add(e.pointerId)
+    initialPeriod = $('period').textContent
+    startCount = count()
+    startX = e.clientX
+    gesture = touched.size > 1 ? 'pinch' : 'tap'
+  })
+  $('plot').addEventListener('pointermove', e => {
+    if (touched.has(e.pointerId) && gesture === 'tap' && Math.abs(e.clientX-startX)>10) gesture='drag'
+  })
+  $('plot').addEventListener('pointercancel',e => touched.delete(e.pointerId))
+  $('plot').addEventListener('pointerup', e => {
+    if (!touched.delete(e.pointerId) || touched.size) return
+    const action = gesture, before = startCount, period = initialPeriod
+    setTimeout(() => {
+      if(action === 'pinch' && Math.abs(count() - before)>3) mark('pinch')
+      if(action === 'tap' && period !== $('period').textContent && !$('period').textContent.includes('Choose')) mark('tap')
+      if(action === 'drag' && $('reset').textContent === 'Go live') mark('pan')
+    },150)
+  })
+  const landscape = matchMedia('(orientation: landscape)')
+  landscape.addEventListener('change', () => setTimeout(() => {
+    if(document.documentElement.scrollWidth <= innerWidth && $('plot').clientWidth === $('plot').querySelector('canvas').clientWidth) mark('rotate')
+  },500))
+  let firstQuote
+  setInterval(() => {
+    const quote = $('quote').textContent
+    if(quote !== '...' && count() > 0) {
+      firstQuote ??= quote
+      if(firstQuote !== quote) mark('feed')
+    }
+    if($('log').textContent.includes('Replayed')) mark('replay')
+  },500)
+</script>
+  </body>
+</html>

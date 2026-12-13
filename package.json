@@ -1,0 +1,31 @@
+{
+  "name": "strata-canvas",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/core.test.js",
+    "typecheck": "tsc --strict --noEmit --module nodenext --target es2022 test/consumer.ts",
+    "check": "npm test && npm run typecheck && npm run browser",
+    "offline": "node test/phone.mjs",
+    "browser": "node test/browser.js",
+    "browser:all": "node test/browser.js chrome firefox webkit",
+    "memory": "node --expose-gc test/memory.js",
+    "memory:browser": "node test/browser-memory.js",
+    "bench": "node test/bench.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "typescript": "5.9.3",
+    "ws": "^8.23.2"
+  }
+}

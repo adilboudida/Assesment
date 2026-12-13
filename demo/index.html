@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strata | Chart studio</title>
+    <link rel="stylesheet" href="/demo/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <b class="brand"
+          ><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#a599ff" stroke-width="5">
+            <path d="M2 25L14 5M10 28L23 6M20 28L30 11" /></svg
+          >Strata</b
+        ><span>Chart studio</span><small id="status" role="status">Connecting</small>
+      </nav>
+    </header>
+    <main>
+      <section class="heading">
+        <div class="symbol">
+          <i>&#8383;</i>
+          <div>
+            <h1>BTC / USD</h1>
+            <span>Simulated spot market</span>
+          </div>
+        </div>
+        <div><strong id="quote">...</strong><span id="delta">Last minute</span></div>
+        <div id="coverageCard"><span>Visible coverage</span><strong id="coverage">—</strong></div>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <div class="tools">
+            <div id="frames" role="group" aria-label="Timeframe">
+              <button data-s="60" aria-pressed="true" class="active">1m</button
+              ><button data-s="300" aria-pressed="false">5m</button
+              ><button data-s="900" aria-pressed="false">15m</button
+              ><button data-s="3600" aria-pressed="false">1h</button>
+            </div>
+            <button id="lens" aria-pressed="true" title="Show missing, repaired and corrected candles">
+              Integrity</button
+            ><button id="reset">Go live</button>
+          </div>
+          <div id="plot" aria-label="Interactive candlestick chart"></div>
+          <div class="legend">
+            <span>Missing <b id="missing">0</b></span
+            ><span>Backfilled <b id="backfilled">0</b></span>
+            <span>Corrected <b id="corrected">0</b></span
+            ><small id="coverageDetail"></small>
+          </div>
+          <div id="review" hidden>
+            <span>Match</span><span>Next 5 bars</span><button id="return">Back to selection</button>
+          </div>
+        </section>
+        <aside class="panel">
+          <div class="row">
+            <h2>Pattern echo</h2>
+            <button id="recent">Latest</button>
+          </div>
+          <p>Pick a candle to compare 12 closes. Select a match to inspect the next 5 bars.</p>
+          <b id="period"></b>
+          <div id="slots" role="img" aria-label="Selected window"></div>
+          <p id="reason"></p>
+          <button id="previous" hidden>Find previous complete window</button>
+          <svg id="paths" role="img" aria-label="Rebased price paths" viewBox="0 0 278 135"></svg>
+          <div class="row key"><span>Selected</span><span>Earlier matches</span></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Match (UTC)</th>
+                <th title="Root mean square difference in percentage points">Error (pp)</th>
+                <th>Next 5 bars</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <p id="sample"></p>
+          <p id="note"></p>
+        </aside>
+        <section class="panel lab">
+          <div class="row">
+            <div>
+              <h2>Feed lab</h2>
+              <small id="metric"></small>
+            </div>
+            <button id="disconnect">Disconnect</button>
+          </div>
+          <div class="buttons">
+            <button id="duplicate">Duplicate</button><button id="correct">Correct past bar</button
+            ><button id="skip">Skip next bar</button><button disabled id="repair">Backfill</button>
+          </div>
+          <output id="log"
+            >One update per second. Each simulated minute has a forming price and a closing
+            revision.</output
+          >
+        </section>
+      </div>
+      <footer>
+        Drag to pan · Scroll or pinch to zoom · Tap to inspect
+        <span
+          >Focus the chart and use ← → to inspect, + / − to zoom, Enter to compare and Esc to go
+          live.</span
+        >
+      </footer>
+    </main>
+    <script type="module" src="/demo/main.js"></script>
+  </body>
+</html>
