@@ -11,7 +11,10 @@ export interface Candle {
 }
 export type Status =
   'append' | 'replace' | 'backfill' | 'correction' | 'expired' | 'duplicate' | 'conflict' | 'stale'
+export type Theme = 'light' | 'dark'
 export interface Options {
+  /** Defaults to light. The host decides how to follow system preferences. */
+  theme?: Theme
   interval?: number
   capacity?: number
   precision?: number
@@ -54,12 +57,15 @@ export interface Chart {
   update(row: Candle): Status
   setTimeframe(seconds: number): void
   setIntegrity(enabled: boolean): void
+  setTheme(theme: Theme): void
   windowInfo(end?: number): WindowSlot[]
   previousComplete(end?: number): number | null
   compare(end?: number): Comparison | null
   /** Show a zero-based match and its outcome, or omit the index to show the target. */
   focusMatch(index?: number | null): boolean
   reset(): void
+  /** Multiply the visible time span by a positive factor. Values below 1 zoom in. */
+  zoom(factor: number): void
   resize(width?: number, height?: number): void
   destroy(): void
 }

@@ -8,7 +8,7 @@ import { WebSocketServer, WebSocket } from 'ws'
 
 const [host, phone] = process.argv.slice(2)
 const offline = !host && !phone
-const read = (file) => readFileSync(file, 'utf8')
+const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
 const modules = [
   'src/core.js',
   'src/render.js',
@@ -78,7 +78,7 @@ const html = read('demo/index.html')
     () =>
       '<style>' +
       read('demo/style.css') +
-      '#checks{padding:10px 14px;margin-top:12px;font-size:13px}#checks ul{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:8px 0}#checks li:before{content:"○ "}#checks .done{color:#00685b}#checks .done:before{content:"✓ "}#progress{float:right}#checks details{color:#52637a}</style>'
+      '#checks{padding:10px 14px;margin-top:12px;font-size:13px}#checks ul{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:8px 0}#checks li:before{content:"○ "}#checks .done{color:var(--green)}#checks .done:before{content:"✓ "}#progress{float:right}#checks details{color:var(--muted)}</style>'
   )
   .replace(
     '<main>',
@@ -91,8 +91,8 @@ const html = read('demo/index.html')
     () => `<script type="module">const offline=${offline};\n${logic}\n${checklist}</script>`
   )
 if (offline) {
-  writeFileSync('Strata-phone.html', html)
-  console.log('Created Strata-phone.html')
+  writeFileSync('MyChart-phone.html', html)
+  console.log('Created MyChart-phone.html')
 } else {
   const net = Object.values(networkInterfaces())
     .flat()
@@ -106,15 +106,15 @@ if (offline) {
   if (!net || !privateIP(host) || !privateIP(phone) || host === phone || subnet(host) !== subnet(phone))
     throw Error('Use two distinct private IPv4 addresses on the same local network')
   // A local restart during an active test can keep its QR code until the original expiry.
-  const token = process.env.STRATA_TEST_TOKEN || randomBytes(16).toString('hex')
+  const token = process.env.MYCHART_TEST_TOKEN || randomBytes(16).toString('hex')
   const ttl = Math.min(
     900000,
-    Number(process.env.STRATA_TEST_EXPIRY ?? Date.now() + 900000) - Date.now()
+    Number(process.env.MYCHART_TEST_EXPIRY ?? Date.now() + 900000) - Date.now()
   )
   if (!/^[0-9a-f]{32}$/.test(token) || !(ttl > 0)) throw Error('Invalid or expired test link')
   const session = randomBytes(20).toString('hex')
   const allowed = (req) => req.socket.remoteAddress === phone && req.headers.host === host + ':4187'
-  const signed = (req) => allowed(req) && req.headers.cookie?.split('; ').includes('strata=' + session)
+  const signed = (req) => allowed(req) && req.headers.cookie?.split('; ').includes('mychart=' + session)
   const origin = 'http://' + host + ':4187'
   const server = createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store')
@@ -123,7 +123,7 @@ if (offline) {
     if (allowed(req) && req.method === 'GET' && req.url === '/' + token) {
       res.setHeader(
         'Set-Cookie',
-        'strata=' + session + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + Math.ceil(ttl / 1000)
+        'mychart=' + session + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + Math.ceil(ttl / 1000)
       )
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       res.end(html)
@@ -147,7 +147,7 @@ if (offline) {
     )
       return socket.destroy()
     sockets.handleUpgrade(req, socket, head, (client) => {
-      const source = new WebSocket('ws://127.0.0.1:4173' + req.url)
+      const source = new WebSocket('ws://127.0.0.1:' + Number(process.env.PORT || 4173) + req.url)
       source.on('message', (data) => {
         if (client.readyState === 1 && client.bufferedAmount < 1000000) client.send(data.toString())
         else client.terminate()

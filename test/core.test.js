@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Store, View, echo, scale, ticks, windowInfo, previousComplete } from '../src/core.js'
 import { createMarket } from '../demo/market.js'
-import { layout } from '../src/render.js'
+import { layout, priceLabels } from '../src/render.js'
 const row = (i, revision = 1) => ({
   time: i * 60,
   open: i + 1,
@@ -12,6 +12,25 @@ const row = (i, revision = 1) => ({
   revision,
 })
 const rows = (n) => Array.from({ length: n }, (_, i) => row(i))
+test('price labels prioritize the cursor over the live quote and nearby grid ticks', () => {
+  const s = new Store()
+  s.history([{ time: 60, low: 95, high: 105, open: 98, close: 100 }])
+  const g = layout(s, new View(), 390, 380, 2)
+  const center = g.y.map(100)
+  assert.ok(g.grid.some((tick) => Math.abs(tick.py - center) < 1))
+  const live = priceLabels(g)
+  assert.equal(live.filter((tag) => tag.value === 100).length, 1)
+  assert.ok(live[0].color)
+  for (let y = 0; y <= g.height; y++) {
+    const tags = priceLabels(g, y)
+    assert.equal(tags[0].value, g.y.invert(y))
+    const ordered = tags.sort((a, b) => a.py - b.py)
+    for (let i = 1; i < ordered.length; i++) {
+      assert.ok(ordered[i].py - ordered[i - 1].py >= 19)
+    }
+  }
+  assert.deepEqual(priceLabels(g), live)
+})
 test('history deduplication and atomic invalid input', () => {
   const s = new Store()
   s.history([row(2), row(1, 2), row(1)])
@@ -181,7 +200,7 @@ test('portrait live candles stay legible and rotation preserves manual zoom', ()
   s.history(rows(500))
   for (const width of [305, 344, 367, 394, 538]) {
     const g = layout(s, v, width, 380, 2)
-    assert.ok(g.pitch >= 7.5)
+    assert.ok(g.pitch >= 8.25)
     assert.equal(g.inset, 72)
     assert.equal(g.bars.at(-1).time, 499 * 60)
   }

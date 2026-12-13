@@ -1,6 +1,9 @@
 node_modules/
 *.log
-/WhatsApp Image *.jpeg
+/.env
+/.env.*
+/*.jpeg
+/*.jpg
 /.vscode/
 /*.zip
 /*.tgz

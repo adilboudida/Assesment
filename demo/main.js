@@ -15,7 +15,10 @@ let frame = 60,
   delay = 500,
   reviewTime
 const recent = new Map()
+const pageTheme = document.documentElement.dataset
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
 const chart = createChart($('plot'), {
+  theme: pageTheme.theme,
   onReset: () => {
     pinned = undefined
     compare()
@@ -28,17 +31,42 @@ const chart = createChart($('plot'), {
     $('metric').textContent =
       visible + ' visible / ' + retained + ' stored / ' + milliseconds.toFixed(2) + ' ms'
     $('reset').textContent = following ? 'Reset' : 'Go live'
+    $('reset').classList.toggle('live-action', !following)
     const { received, expected, missing, backfilled, corrected } = integrity
     $('coverage').textContent = expected
       ? (missing ? Math.min(99.9, (received / expected) * 100).toFixed(1) : '100') + '%'
       : '—'
     $('coverage').className = missing ? 'warn' : 'pos'
-    $('coverageDetail').textContent = received + ' / ' + expected + ' min in view'
+    $('meter').setAttribute('stroke-dasharray', (expected ? (100 * received) / expected : 0) + ' 100')
+    $('coverageDetail').textContent = received + ' of ' + expected + ' min in view'
     $('missing').textContent = missing
     $('backfilled').textContent = backfilled
     $('corrected').textContent = corrected
   },
 })
+function applyTheme(theme) {
+  pageTheme.theme = theme
+  $('theme').setAttribute('aria-pressed', String(theme === 'dark'))
+  $('theme').title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+  chart.setTheme(theme)
+}
+function followSystem() {
+  applyTheme(systemTheme.matches ? 'dark' : 'light')
+}
+if ('followSystem' in pageTheme) {
+  systemTheme.addEventListener('change', followSystem)
+  followSystem()
+} else applyTheme(pageTheme.theme)
+$('theme').onclick = () => {
+  systemTheme.removeEventListener('change', followSystem)
+  delete pageTheme.followSystem
+  applyTheme(pageTheme.theme === 'dark' ? 'light' : 'dark')
+  try {
+    localStorage.setItem('mychart.theme', pageTheme.theme)
+  } catch {
+    // Storage may be blocked in an embed or when opening a local file.
+  }
+}
 function describeWindow(result) {
   const slots = chart.windowInfo(pinned)
   const firstProblem = slots.find((s) => s.status !== 'complete')
@@ -66,7 +94,7 @@ function describeWindow(result) {
       result.excluded.toLocaleString('en-US') +
       ' excluded'
     $('note').textContent = result.matches.length
-      ? 'Lower error means a closer fit. Values are in percentage points. Outcomes show historical moves only.'
+      ? 'Lower error means a closer fit. Returns describe past moves only.'
       : 'No earlier complete 17-bar sample. Try a shorter timeframe or a later endpoint.'
     return
   }
@@ -103,19 +131,35 @@ function showMatch(result, index, scroll = true) {
   $('review').hidden = false
   document.querySelectorAll('tbody button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(index === i))
-    $('paths').children[i].setAttribute('stroke', index === i ? '#346caf' : '#c9d4e3')
+    $('traces').children[i].classList.toggle('reviewed', index === i)
   })
   if (scroll && matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
 }
+// Link the table to its traces without panning the price chart on hover.
+function preview(row) {
+  const traces = $('traces')
+  traces.classList.toggle('preview', !!row)
+  Array.from(traces.children).forEach((line, i) => {
+    line.classList.toggle('highlight', i === row?.sectionRowIndex)
+  })
+}
+const matches = document.querySelector('tbody')
+matches.addEventListener('pointerover', (event) => preview(event.target.closest('tr')))
+matches.addEventListener('pointerleave', () => preview(null))
+matches.addEventListener('focusin', (event) => preview(event.target.closest('tr')))
+matches.addEventListener('focusout', () => preview(null))
 function compare(keepReview = false) {
   if (!keepReview) reviewTime = undefined
   $('review').hidden = true
   const result = chart.compare(pinned)
-  const body = document.querySelector('tbody')
+  const body = matches
   const count = result?.matches.length ?? 0
   while (body.rows.length > count) body.deleteRow(-1)
-  document.querySelector('aside').classList.toggle('empty', !result)
-  $('paths').replaceChildren()
+  $('echo').classList.toggle('empty', !result)
+  $('echo').classList.toggle('no-matches', !count)
+  $('jump').textContent = count ? 'Pattern echo · ' + count + (count === 1 ? ' match' : ' matches')
+    : result ? 'No matches' : 'Check selection'
+  $('traces').replaceChildren()
   describeWindow(result)
   if (!result) {
     reviewTime = undefined
@@ -126,14 +170,16 @@ function compare(keepReview = false) {
     hi = Math.max(...paths.flat())
   for (const p of paths) {
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
-    line.setAttribute(
-      'points',
-      p.map((v, i) => [6 + i * 24, 125 - ((v - lo) * 114) / (hi - lo || 1)].join(',')).join(' ')
-    )
-    line.setAttribute('stroke', p === result.target ? '#6551d9' : '#a5b6ca')
+    const points = p.map((v, i) => [6 + i * 24, hi === lo ? 60 : 111 - ((v - lo) * 102) / (hi - lo)])
+    line.setAttribute('points', points.join(' '))
+    if (p === result.target) {
+      $('area').setAttribute('points', points.join(' ') + ' 270,120 6,120')
+      $('end').setAttribute('cx', points.at(-1)[0])
+      $('end').setAttribute('cy', points.at(-1)[1])
+    }
     line.setAttribute('stroke-width', p === result.target ? '3' : '1.6')
     line.setAttribute('fill', 'none')
-    $('paths').append(line)
+    $('traces').append(line)
   }
   for (const [index, m] of result.matches.entries()) {
     // Keep the button nodes stable so live updates don't steal keyboard focus.
@@ -146,15 +192,18 @@ function compare(keepReview = false) {
     }
     const button = row.querySelector('button')
     button.textContent = date(m.time)
-    button.setAttribute('aria-label', 'Inspect match from ' + date(m.time) + ' UTC')
     button.setAttribute('aria-pressed', 'false')
     button.onclick = () => showMatch(result, index)
     row.cells[1].textContent = m.error.toFixed(3)
     const outcome = row.cells[2]
     outcome.textContent = (m.outcome >= 0 ? '+' : '') + m.outcome.toFixed(2) + '%'
     outcome.className = m.outcome >= 0 ? 'pos' : 'neg'
+    button.setAttribute('aria-label',
+      'Inspect match from ' + date(m.time) + ' UTC. Error ' + row.cells[1].textContent +
+      ' percentage points. Next five bars ' + outcome.textContent)
   }
   const selected = result.matches.findIndex((m) => m.time === reviewTime)
+  preview(body.querySelector('tr:focus-within, tr:hover'))
   if (selected >= 0) showMatch(result, selected, false)
   else if (reviewTime != null) {
     reviewTime = undefined
@@ -171,11 +220,18 @@ function goLive() {
   compare()
 }
 $('recent').onclick = goLive
+$('guide').onclick = () => {
+  // Safari does not focus buttons on pointer activation. Give the dialog
+  // a consistent return target for both Escape and the Close button.
+  $('guide').focus({ preventScroll: true })
+  $('help').showModal()
+}
+$('in').onclick = () => chart.zoom(0.8)
+$('out').onclick = () => chart.zoom(1.25)
 $('frames').onclick = (e) => {
   if (!e.target.dataset.s) return
   frame = Number(e.target.dataset.s)
   document.querySelectorAll('#frames button').forEach((b) => {
-    b.classList.toggle('active', b === e.target)
     b.setAttribute('aria-pressed', String(b === e.target))
   })
   chart.setTimeframe(frame)
@@ -185,7 +241,8 @@ $('frames').onclick = (e) => {
 $('lens').onclick = () => {
   const on = $('lens').getAttribute('aria-pressed') !== 'true'
   $('lens').setAttribute('aria-pressed', on)
-  document.querySelector('.legend').style.visibility = on ? 'visible' : 'hidden'
+  document.querySelector('.legend').hidden = !on
+  $('hint').hidden = on
   $('coverageCard').style.visibility = on ? 'visible' : 'hidden'
   chart.setIntegrity(on)
 }
@@ -281,6 +338,7 @@ function connect() {
 $('disconnect').onclick = () => {
   paused = !paused
   $('disconnect').textContent = paused ? 'Reconnect' : 'Disconnect'
+  $('disconnect').classList.toggle('paused', paused)
   clearTimeout(retry)
   if (paused) {
     socket.close()
@@ -320,6 +378,7 @@ window.addEventListener(
   'pagehide',
   () => {
     paused = true
+    systemTheme.removeEventListener('change', followSystem)
     clearTimeout(retry)
     socket.close()
     chart.destroy()

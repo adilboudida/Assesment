@@ -1,14 +1,16 @@
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 export const floorTime = (t, s) => Math.floor(t / s) * s
-export function lower(a, t) {
-  let i = 0,
-    j = a.length
-  while (i < j) {
-    const m = (i + j) >>> 1
-    if (a[m].time < t) i = m + 1
-    else j = m
+
+// First index at or after the timestamp, also the insertion point for a gap.
+export function lower(rows, time) {
+  let left = 0
+  let right = rows.length
+  while (left < right) {
+    const mid = (left + right) >>> 1
+    if (rows[mid].time < time) left = mid + 1
+    else right = mid
   }
-  return i
+  return left
 }
 
 function clean({ time, open, high, low, close, revision = 0, final = true }, step) {
@@ -79,43 +81,50 @@ export class Store {
     }
     return b
   }
-  refresh(t) {
-    const start = floorTime(t, this.frame),
-      i = lower(this.raw, start),
-      j = lower(this.bars, start)
-    const exists = this.bars[j]?.time === start
-    if (this.raw[i]?.time < start + this.frame) this.bars.splice(j, +exists, this.aggregate(i))
-    else if (exists) this.bars.splice(j, 1)
+  refresh(time) {
+    const start = floorTime(time, this.frame)
+    const first = lower(this.raw, start)
+    const index = lower(this.bars, start)
+    const exists = this.bars[index]?.time === start
+    // Rebuild from the source rows. A revision can lower the previous high.
+    if (this.raw[first]?.time < start + this.frame) {
+      this.bars.splice(index, exists ? 1 : 0, this.aggregate(first))
+    } else if (exists) {
+      this.bars.splice(index, 1)
+    }
   }
+
   push(row) {
-    const r = clean(row, this.step),
-      a = this.raw,
-      i = lower(a, r.time),
-      old = a[i]
-    let status = 'append'
-    if (old?.time === r.time) {
-      if (old.revision > r.revision) return 'stale'
-      if (old.revision === r.revision)
-        return ['open', 'high', 'low', 'close', 'forming'].every((k) => old[k] === r[k])
-          ? 'duplicate'
-          : 'conflict'
-      r.repaired = old.repaired
-      r.corrected = i < a.length - 1 || old.corrected
-      status = i < a.length - 1 ? 'correction' : 'replace'
-      a[i] = r
-    } else {
-      if (!i && a.length === this.limit) return 'expired'
-      if (old) {
-        r.repaired = true
-        status = 'backfill'
+    const incoming = clean(row, this.step)
+    const index = lower(this.raw, incoming.time)
+    const current = this.raw[index]
+    const grouped = this.bars !== this.raw
+    let status
+
+    if (current?.time === incoming.time) {
+      if (current.revision > incoming.revision) return 'stale'
+      if (current.revision === incoming.revision) {
+        const same = ['open', 'high', 'low', 'close', 'forming'].every(
+          key => current[key] === incoming[key]
+        )
+        return same ? 'duplicate' : 'conflict'
       }
-      a.splice(i, 0, r)
-      if (a.length > this.limit) {
-        const evicted = a.shift()
-        if (this.bars !== a) this.refresh(evicted.time)
+      const historical = index < this.raw.length - 1
+      incoming.repaired = current.repaired
+      incoming.corrected = historical || current.corrected
+      status = historical ? 'correction' : 'replace'
+      this.raw[index] = incoming
+    } else {
+      if (index === 0 && this.raw.length === this.limit) return 'expired'
+      status = current ? 'backfill' : 'append'
+      if (current) incoming.repaired = true
+      this.raw.splice(index, 0, incoming)
+      if (this.raw.length > this.limit) {
+        const evicted = this.raw.shift()
+        if (grouped) this.refresh(evicted.time)
       }
     }
-    if (this.bars !== a) this.refresh(r.time)
+    if (grouped) this.refresh(incoming.time)
     return status
   }
   coverage(b) {

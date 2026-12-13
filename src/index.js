@@ -8,12 +8,13 @@ import {
   windowInfo,
   previousComplete,
 } from './core.js'
-import { layout, draw, inspect } from './render.js'
+import { layout, draw, inspect, paletteFor, syncViewport } from './render.js'
 
 export function createChart(host, options = {}) {
   const { interval = 60, capacity = 100000, precision = 2, onSelect, onRender } = options
   if (!Number.isInteger(precision) || precision < 0 || precision > 10)
     throw new RangeError('Invalid precision')
+  let colors = paletteFor(options.theme ?? 'light')
   const store = new Store(interval, capacity),
     view = new View()
   const doc = host.ownerDocument,
@@ -55,7 +56,7 @@ export function createChart(host, options = {}) {
       changed = dirty
     if (dirty) {
       geometry = layout(store, view, width, height, precision)
-      draw(base, geometry, store, lens, selection)
+      draw(base, geometry, store, lens, selection, colors)
       dirty = false
     }
     // Keep a tap on the chosen candle as the live feed or screen size changes.
@@ -72,7 +73,7 @@ export function createChart(host, options = {}) {
     }
     if (!point?.keyboard && el.getAttribute('aria-label') !== instructions)
       el.setAttribute('aria-label', instructions)
-    inspect(overlay, geometry, point, store, lens)
+    inspect(overlay, geometry, point, store, lens, colors)
     if (changed)
       onRender?.({
         milliseconds: performance.now() - start,
@@ -146,9 +147,7 @@ export function createChart(host, options = {}) {
       return
     }
     if (key === '+' || key === '=' || key === '-') {
-      const anchor = point?.keyboard ? clamp(geometry.x.map(point.time) / geometry.width, 0, 1) : 0.5
-      view.move(store, 0, key === '-' ? 1.25 : 0.8, anchor)
-      request()
+      zoom(key === '-' ? 1.25 : 0.8)
       return
     }
     const delta = key === 'ArrowLeft' ? -1 : 1
@@ -248,6 +247,20 @@ export function createChart(host, options = {}) {
     selection = comparison && { start: comparison.start }
     request()
   }
+  function zoom(factor) {
+    active()
+    if (!Number.isFinite(factor) || factor <= 0) throw new RangeError('Invalid zoom factor')
+    if (!store.bars.length || factor === 1) return
+    if (view.follow) syncViewport(store, view, width, precision)
+    // Derive the anchor from current state, even for multiple calls in one frame.
+    let anchor = view.follow ? 1 : 0.5
+    if (point?.time != null) {
+      const duration = view.span * store.frame
+      anchor = clamp(1 - (view.end - point.time) / duration, 0, 1)
+    }
+    view.move(store, 0, factor, anchor)
+    request()
+  }
   function active() {
     if (dead) throw new Error('Chart destroyed')
   }
@@ -273,6 +286,13 @@ export function createChart(host, options = {}) {
     setIntegrity(enabled) {
       active()
       lens = enabled
+      request()
+    },
+    setTheme(theme) {
+      active()
+      const next = paletteFor(theme)
+      if (next === colors) return
+      colors = next
       request()
     },
     windowInfo(end = store.bars.at(-2)?.time) {
@@ -303,6 +323,7 @@ export function createChart(host, options = {}) {
       return true
     },
     reset,
+    zoom,
     resize,
     destroy() {
       if (dead) return

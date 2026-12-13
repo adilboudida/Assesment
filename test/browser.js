@@ -22,7 +22,11 @@ async function check(name) {
     const url = message.toString().trim().split(' ').at(-1)
     browser = await engines[name]()
     console.log(name, browser.version())
-    const p = await browser.newPage({ viewport: { width: 1350, height: 890 }, hasTouch: true })
+    const p = await browser.newPage({
+      viewport: { width: 1350, height: 890 },
+      hasTouch: true,
+      colorScheme: 'light',
+    })
     p.setDefaultTimeout(7000)
     const errors = []
     p.on('pageerror', (e) => {
@@ -49,8 +53,26 @@ async function check(name) {
       'Expected two missing slots, amber width ' + amberPixels
     )
     if (process.env.PREVIEW) await p.screenshot({ path: process.env.PREVIEW })
+    await p.click('#guide')
+    await p.waitForSelector('#help[open]')
+    await p.keyboard.press('Escape')
+    assert.equal(await p.locator('#guide').evaluate((el) => document.activeElement === el), true)
+    await p.click('#lens')
+    assert.equal(await p.isVisible('#hint'), true)
+    assert.equal(await p.isVisible('.legend'), false)
+    await p.click('#lens')
+    assert.equal(await p.isVisible('.legend'), true)
+    await p.click('#in')
+    await p.waitForFunction(() => parseInt(document.querySelector('#metric').textContent) < 78)
+    await p.click('#out')
+    await p.waitForFunction(() => parseInt(document.querySelector('#metric').textContent) > 78)
+    await p.click('#reset')
+    await p.locator('tbody button').nth(1).focus()
+    assert.equal(await p.locator('#traces .highlight:nth-child(2)').count(), 1)
     if (name === 'chrome') await touchGestures(browser, url)
-    await p.locator('tbody button').first().click()
+    // Select from the outcome cell as well as the date button.
+    const cell = await p.locator('tbody tr:first-child td:last-child').boundingBox()
+    await p.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2)
     await p.waitForSelector('#review:not([hidden])')
     await p.waitForFunction(() => document.querySelector('#reset').textContent === 'Go live')
     assert.equal(await p.locator('tbody [aria-pressed=true]').count(), 1)
@@ -91,12 +113,16 @@ async function check(name) {
     await p.waitForFunction(() => {
       const canvas = document.querySelector('#plot canvas:last-child')
       const [r, g, b] = canvas.getContext('2d').getImageData(2, 2, 1, 1).data
-      return r === 244 && g === 242 && b === 255
+      return r === 255 && g === 248 && b === 220
     })
     if (process.env.MOBILE) await p.screenshot({ path: process.env.MOBILE, fullPage: true })
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375)
     for (const width of [320, 360, 384, 412]) {
       await p.setViewportSize({ width, height: 790 })
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width)
+      assert.ok(await p.locator('.tools button, .zoom button').evaluateAll((buttons) =>
+        buttons.every((b) => b.clientHeight + 2 >= 44 && b.getBoundingClientRect().right <= innerWidth)
+      ))
       const boxes = await p
         .locator('.buttons button')
         .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().toJSON()))
@@ -108,6 +134,10 @@ async function check(name) {
       assert.ok(boxes[2].y >= boxes[0].bottom)
     }
     await p.setViewportSize({ width: 320, height: 700 })
+    await p.tap('#jump')
+    assert.ok(await p.locator('#echo-title').evaluate(el => el.getBoundingClientRect().top < innerHeight))
+    await p.tap('#back')
+    assert.ok(await p.locator('#plot').evaluate(el => el.getBoundingClientRect().top < innerHeight))
     assert.equal(
       await p.evaluate(
         () =>
@@ -123,6 +153,11 @@ async function check(name) {
       const next = () => new Promise((resolve) => requestAnimationFrame(resolve))
       let renders = 0
       const probe = createChart(host, { onRender: () => renders++ })
+      for (const factor of [0, -1, Number.NaN, Infinity]) {
+        let rejected = false
+        try { probe.zoom(factor) } catch (err) { rejected = err instanceof RangeError }
+        if (!rejected) throw Error('invalid zoom accepted')
+      }
       const data = Array.from({ length: 60 }, (_, i) => ({
         time: i * 60,
         open: 20,
@@ -145,6 +180,18 @@ async function check(name) {
       probe.update(data[59])
       await next()
       if (renders !== before) throw Error('duplicate repainted')
+      const batchStart = renders
+      for (let i = 1; i <= 100; i++) probe.update({ ...data[59], time: (59 + i) * 60 })
+      await next()
+      if (renders !== batchStart + 1) throw Error('burst did not coalesce into one paint')
+      const last = { ...data[59], time: 159 * 60, revision: 2 }
+      if (probe.update(last) !== 'replace') throw Error('latest revision rejected')
+      await next()
+      const stable = renders
+      if (probe.update({ ...last, close: 20 }) !== 'conflict') throw Error('revision collision')
+      if (probe.update({ ...last, revision: 1 }) !== 'stale') throw Error('older revision accepted')
+      await next()
+      if (renders !== stable) throw Error('discarded update repainted')
       host.style.width = '280px'
       await next()
       await next()
@@ -152,6 +199,13 @@ async function check(name) {
       probe.setTimeframe(300)
       if (probe.focusMatch(0)) throw Error('stale comparison')
       probe.destroy()
+      let rejected = false
+      try {
+        probe.update(last)
+      } catch (error) {
+        rejected = error.message === 'Chart destroyed'
+      }
+      if (!rejected) throw Error('write after destroy accepted')
       const final = renders
       host.style.width = '290px'
       for (let i = 0; i < 50; i++) {
@@ -169,13 +223,104 @@ async function check(name) {
     })
     await p.waitForTimeout(300)
     assert.deepEqual(errors, [])
+    await checkInitialZoom(p)
     await checkEmbeds(p)
+    await checkAppearance(browser, url)
     await checkStreamingEdges(browser, url)
     console.log(name, 'browser checks passed')
   } finally {
     await browser?.close()
     server.kill()
   }
+}
+
+// Mounting code often calls setData() and zoom() in the same task.
+async function checkInitialZoom(page) {
+  const result = await page.evaluate(async () => {
+    const { createChart } = await import('/src/index.js')
+    const frame = () => new Promise(requestAnimationFrame)
+    const rows = Array.from({ length: 400 }, (_, i) => ({
+      time: 1700000040 + i * 60, open: 10, high: 15, low: 9, close: 11,
+    }))
+    const host = document.createElement('div')
+    host.style.cssText = 'width:390px;height:300px'
+    document.body.append(host)
+    let visible
+    const chart = createChart(host, { onRender: metrics => { visible = metrics.visible } })
+    async function zoomAfterLoad(waitForPaint) {
+      chart.setData(rows)
+      if (waitForPaint) await frame()
+      chart.zoom(0.5)
+      await frame()
+      const canvas = host.querySelector('canvas:last-child')
+      canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))
+      await frame()
+      return { visible, timestamp: canvas.getAttribute('aria-label').split(' ')[0] }
+    }
+    const immediate = await zoomAfterLoad(false)
+    const delayed = await zoomAfterLoad(true)
+    chart.destroy()
+    host.remove()
+    return { immediate, delayed, latest: new Date(rows.at(-1).time * 1000).toISOString() }
+  })
+  assert.equal(result.immediate.timestamp, result.latest)
+  assert.deepEqual(result.immediate, result.delayed)
+}
+
+async function checkAppearance(browser, url) {
+  const page = await browser.newPage({
+    colorScheme: 'dark',
+    viewport: { width: 320, height: 750 },
+    hasTouch: true,
+  })
+  page.setDefaultTimeout(6000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const verify = async (dark) => {
+    await page.waitForSelector('tbody button')
+    // Check the actual background of the base canvas and the readout on its overlay.
+    await page.waitForFunction((dark) => {
+      const [base, overlay] = document.querySelectorAll('#plot canvas')
+      const pixel = (c) => c.getContext('2d').getImageData(2, 2, 1, 1).data.join(',')
+      return document.documentElement.dataset.theme === (dark ? 'dark' : 'light') &&
+        document.querySelector('#theme').getAttribute('aria-pressed') === String(dark) &&
+        getComputedStyle(document.querySelector('header')).backgroundColor === 'rgb(36, 36, 36)' &&
+        pixel(base) === (dark ? '34,34,34,255' : '255,255,255,255') &&
+        pixel(overlay) === (dark ? '44,44,44,255' : '248,248,248,255')
+    }, dark)
+  }
+  await page.goto(url)
+  await verify(true)
+  await page.evaluate(async () => {
+    const icon = new Image()
+    icon.src = document.querySelector('link[rel="icon"]').href
+    await icon.decode()
+  })
+  await page.emulateMedia({ colorScheme: 'light' })
+  await verify(false)
+  await page.locator('tbody button').first().tap()
+  await page.waitForFunction(() => document.querySelector('#reset').textContent === 'Go live')
+  const period = await page.innerText('#period')
+  await page.tap('#theme')
+  await verify(true)
+  assert.equal(await page.innerText('#period'), period)
+  assert.equal(await page.isVisible('#review'), true)
+  assert.equal(await page.innerText('#reset'), 'Go live')
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+  await page.reload()
+  await verify(true)
+  await page.tap('#theme')
+  await verify(false)
+  // An embed can deny storage. Its switch must still work for this session.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled') } })
+  })
+  await page.reload()
+  await verify(false)
+  await page.tap('#theme')
+  await verify(true)
+  assert.deepEqual(errors, [])
+  await page.close()
 }
 
 async function checkEmbeds(page) {
@@ -190,6 +335,9 @@ async function checkEmbeds(page) {
     frame.srcdoc = '<section style="width:400px;height:250px"></section>'
     document.body.append(frame)
     await loaded
+    // Offscreen iframes can stop scheduling animation frames in Firefox and WebKit.
+    frame.scrollIntoView({ block: 'center' })
+    const iframePaint = () => new Promise((done) => frame.contentWindow.requestAnimationFrame(done))
     const container = document.body.appendChild(document.createElement('div'))
     const shadow = container.attachShadow({ mode: 'open' })
     const second = shadow.appendChild(document.createElement('section'))
@@ -198,6 +346,7 @@ async function checkEmbeds(page) {
     const retained = [0, 0]
     const charts = hosts.map((host, i) =>
       createChart(host, {
+        theme: i ? 'dark' : 'light',
         capacity: 100,
         onRender: (metrics) => {
           retained[i] = metrics.retained
@@ -213,7 +362,13 @@ async function checkEmbeds(page) {
     }))
     charts[0].setData(candles)
     charts[1].setData(candles.slice(20))
-    await next()
+    await Promise.all([iframePaint(), next()])
+    const red = (host) => host.querySelector('canvas').getContext('2d').getImageData(1, 1, 1, 1).data[0]
+    if (red(hosts[0]) !== 255 || red(hosts[1]) !== 34) throw Error('themes leaked between charts')
+    charts[0].setTheme('dark')
+    charts[1].setTheme('light')
+    await Promise.all([iframePaint(), next()])
+    if (red(hosts[0]) !== 34 || red(hosts[1]) !== 255) throw Error('theme switch failed')
     hosts[0].style.width = '220px'
     charts[0].update({ time: 6600, open: 21, close: 22, low: 16, high: 22 })
     await next()

@@ -1,6 +1,7 @@
 {
-  "name": "strata-canvas",
+  "name": "mychart-canvas",
   "version": "0.1.0",
+  "description": "A dependency-free Canvas candlestick chart with gap detection and historical pattern search.",
   "type": "module",
   "exports": {
     ".": {

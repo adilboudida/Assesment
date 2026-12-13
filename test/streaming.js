@@ -7,14 +7,25 @@ export async function checkStreamingEdges(browser, url) {
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   const row = (i) => ({ time: i * 60, revision: 1, open: 100, high: 102, low: 99, close: 100 + (i % 3) })
-  let socket
+  let socket,
+    restarted = false
   await p.routeWebSocket('**', (ws) => {
     const initial = !socket
     socket = ws
+    if (restarted) {
+      ws.send(
+        JSON.stringify({
+          stream: 'second',
+          reset: true,
+          rows: Array.from({ length: 80 }, (_, i) => row(33530 + i)),
+        })
+      )
+      return
+    }
     const rows = initial
       ? Array.from({ length: 3601 }, (_, i) => row(30000 + i))
       : [row(33605), row(33606), row(33607)]
-    ws.send(JSON.stringify({ reset: initial, rows }))
+    ws.send(JSON.stringify({ stream: 'first', reset: initial, rows }))
   })
   const waitForCount = (n) =>
     p.waitForFunction((n) => document.getElementById('metric').textContent.includes(n + ' stored'), n)
@@ -48,6 +59,8 @@ export async function checkStreamingEdges(browser, url) {
   assert.equal(await p.locator('#slots .complete').count(), 12)
   await socket.close({ code: 1011, reason: 'simulated disconnect' })
   await waitForCount(3608)
+  assert.equal(new URL(socket.url()).searchParams.get('stream'), 'first')
+  assert.equal(new URL(socket.url()).searchParams.get('since'), String(33605 * 60))
   assert.match(await p.innerText('#log'), /Restored 2 bars/)
   await p.click('[data-s="3600"]')
   await plot.hover()
@@ -83,6 +96,37 @@ export async function checkStreamingEdges(browser, url) {
       document.querySelector('#backfilled').textContent === '1'
   )
   assert.ok(Math.abs((await top()) - before) < 2, 'Backfill moved after repair')
+  for (const width of [320, 360, 390, 412]) {
+    await p.setViewportSize({ width, height: 790 })
+    const position = () =>
+      p.evaluate(() => {
+        const quote = document.querySelector('#quote').getBoundingClientRect()
+        const plot = document.querySelector('#plot').getBoundingClientRect()
+        return [quote.x, quote.y, plot.y, document.documentElement.scrollWidth]
+      })
+    const first = await position()
+    assert.equal(first[3], width)
+    const next = { ...row(33610 + width), close: 99, final: false }
+    socket.send(JSON.stringify({ rows: [next] }))
+    await p.waitForFunction(() => document.querySelector('#delta').textContent.includes('Forming'))
+    assert.deepEqual(await position(), first)
+    socket.send(JSON.stringify({ rows: [{ ...next, close: 102, revision: 2, final: true }] }))
+    await p.waitForFunction(() => document.querySelector('#delta').textContent.includes('Closed'))
+    assert.deepEqual(await position(), first)
+  }
+  // A new simulation may overlap the old history, including revised candles.
+  // Verify the old selection, cached quote and stored series all get replaced.
+  await plot.focus()
+  await plot.press('ArrowLeft')
+  await plot.press('Enter')
+  await p.waitForFunction(() => document.querySelector('#reset').textContent === 'Go live')
+  restarted = true
+  await socket.close({ code: 1011, reason: 'restart' })
+  await waitForCount(80)
+  assert.equal(await p.innerText('#reset'), 'Reset')
+  assert.equal(await p.innerText('#quote'), '100.00')
+  assert.match(await p.innerText('#log'), /history refreshed/)
+  assert.equal(await p.locator('tbody button').count(), 3)
   assert.deepEqual(errors, [])
   await p.close()
 }

@@ -3,710 +3,609 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Strata | Chart studio</title>
-    <style>* {
-  box-sizing: border-box;
+    <meta name="theme-color" content="#242424" />
+    <title>MyChart | Chart studio</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23242424'/%3E%3Cpath d='M4 23L14 6M11 26L22 7M20 26L28 12' fill='none' stroke='%23dbb321' stroke-width='4.5'/%3E%3C/svg%3E" />
+    <script>
+      // Resolve the preference before the stylesheet paints, including in the offline demo.
+      {
+        let saved
+        try { saved = localStorage.getItem('mychart.theme') } catch {}
+        const page = document.documentElement.dataset
+        if (saved === 'light' || saved === 'dark') page.theme = saved
+        else {
+          page.followSystem = ''
+          page.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+      }
+    </script>
+    <style>* { box-sizing: border-box }
+:root {
+  --ink: #242424;
+  --muted: #626262;
+  --line: #e0e0e0;
+  --soft: #f4f4f4;
+  --gold: #dbb321;
+  --accent-text: #735600;
+  --accent-bg: #fff4c6;
+  --accent-hover: #ffe995;
+  --green: #007361;
+  --accent: #a37c00;
+  --page: #f5f5f5;
+  --surface: #fff;
+  --control: #404040;
+  --border: #d8d8d8;
+  --divider: #ebebeb;
+  --hover: #e8e8e8;
+  --disabled: #878787;
+  --selected: #292929;
+  --negative: #c3344f;
+  --amber: #bc7205;
+  --warning: #915506;
+  --warning-bg: #fff6e4;
+  --repair: #2d83d6;
+  --match: #346caf;
+  --outcome: #16817c;
+  --trace: #adadad;
+  --link: #383838;
+  --review: #f3f3f3;
+  color-scheme: light;
+  --pad: 18px;
+  color: var(--ink);
+  background: var(--page);
+  font: 14px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-body {
-  margin: 0;
-  background: #f4f6fa;
-  color: #18243c;
-  font:
-    14px system-ui,
-    sans-serif;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171717;
+  --surface: #222222;
+  --ink: #f5f5f5;
+  --muted: #bdbdbd;
+  --line: #393939;
+  --divider: #353535;
+  --soft: #2c2c2c;
+  --control: #e2e2e2;
+  --border: #4a4a4a;
+  --hover: #383838;
+  --disabled: #929292;
+  --selected: var(--gold);
+  --accent-text: #f0cc50;
+  --accent-bg: #3c3419;
+  --accent-hover: #50431c;
+  --accent: var(--gold);
+  --green: #56e3c1;
+  --negative: #ff8ca0;
+  --amber: #ffab58;
+  --warning: #ffd391;
+  --warning-bg: #413328;
+  --repair: #62b4ff;
+  --match: #79baff;
+  --outcome: #51dace;
+  --trace: #888888;
+  --link: #e3e3e3;
+  --review: #343434;
 }
-header {
-  background: #121e35;
-  color: white;
-}
-nav,
-main {
-  width: min(1420px, 94%);
-  margin: auto;
-}
-nav,
-.row,
-.tools,
-.legend,
-.heading,
-.symbol,
-.brand,
-.buttons {
+body, h1, h2, h3, p, dd { margin: 0 }
+[hidden] { display: none !important }
+nav, main { width: min(1440px, 94%); margin: auto }
+main { padding-bottom: 20px }
+header { background: #242424; color: #fff }
+nav, .row, .tools, .legend, .heading, .symbol, .brand, .chart-foot, .zoom,
+#coverageCard, .key, h2, #frames, #review {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
-nav {
-  height: 64px;
-  color: #b7c1d3;
+nav { height: 58px; gap: 20px }
+.brand { font-size: 22px; letter-spacing: -.85px }
+.studio {
+  border-left: 1px solid #ffffff38;
+  padding-left: 20px;
+  color: #d9d9d9;
+  font-size: 14px;
 }
-.brand {
-  font-size: 22px;
-  letter-spacing: -1px;
-  color: white;
-  border-right: 1px solid #40506b;
-  padding-right: 22px;
-  margin-right: 8px;
-}
-small,
-output,
-p,
-.symbol span,
-footer {
-  color: #627187;
-  font-size: 13px;
-}
-small {
-  margin-left: auto;
-}
-#status {
-  color: #ffc881;
-}
-#status.online {
-  color: #7aebc9;
-}
-#status:before,
-.legend span:before {
+small, output, p, .symbol span { color: var(--muted); font-size: 13px }
+#status { margin-left: auto; color: #ffcc8f; font-weight: 500 }
+#status.online { color: #85edd0 }
+#status::before, .legend span::before {
   content: '';
   display: inline-block;
   width: 7px;
   height: 7px;
+  border-radius: 50%;
   background: currentColor;
-  border-radius: 100%;
-  margin-right: 7px;
+  margin: 0 7px 2px 0;
 }
-.heading {
-  gap: 38px;
-  margin: 20px 0;
+#status::before { box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 13%, transparent) }
+.icon {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-#coverageCard {
-  margin-left: auto;
-  text-align: right;
+button, .chart-foot a, #back {
+  font: 600 13px/1.2 system-ui, sans-serif;
+  color: var(--control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 35px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
 }
-#coverageCard span {
-  display: block;
-  color: #586981;
-  font-size: 12px;
+button {
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  background: var(--surface);
+  transition: background-color .12s, border-color .12s;
 }
-#coverageCard strong {
-  font-size: 20px;
+button:disabled { background: var(--soft); color: var(--disabled); border-color: var(--divider); cursor: default }
+button:enabled:hover { background: var(--soft); border-color: var(--muted) }
+button:enabled:active { background: var(--hover) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+#theme, #guide {
+  background: #ffffff0d;
+  border-color: #ffffff3b;
+  color: #f7f7f7;
+  min-height: 32px;
+  padding: 6px 11px;
 }
-.warn {
-  color: #945a08;
-}
+#theme:hover, #guide:hover { background: #ffffff22 }
+#theme:focus-visible, #guide:focus-visible { outline-color: var(--gold) }
+#theme { min-width: 34px; padding-inline: 6px; margin-right: -11px }
+#theme .icon { width: 18px; height: 18px }
+[data-theme="dark"] .moon, [data-theme="light"] .sun { display: none }
+.heading { gap: 26px; margin: 17px 2px }
+.symbol { gap: 12px }
 .symbol i {
   display: grid;
   place-items: center;
-  background: #ff9921;
+  background: #f7931a;
   color: white;
-  font: bold 28px Arial;
+  font: bold 28px Arial, sans-serif;
   border-radius: 50%;
-  width: 45px;
-  height: 45px;
+  width: 44px;
+  height: 44px;
   transform: rotate(12deg);
 }
-h1,
-h2 {
-  margin: 0;
+h1, strong { display: block; font-size: 23px; letter-spacing: -.7px; line-height: 1.25 }
+.quote { padding-left: 26px; border-left: 1px solid var(--line) }
+#quote { font-size: 26px; line-height: 1.1 }
+#delta { font-weight: 550; font-size: 13px }
+#coverageCard { margin-left: auto; gap: 12px }
+#coverageCard span { font-size: 12px; color: var(--muted) }
+#coverageCard > div > span { display: block }
+#coverageCard > div > span::first-letter { text-transform: uppercase }
+#coverageCard strong { font-size: 20px }
+#coverageCard svg {
+  width: 35px;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3.5px;
+  transform: rotate(-90deg);
 }
-h1,
-strong {
-  font-size: 23px;
-  letter-spacing: -0.6px;
-}
-strong {
-  font-variant-numeric: tabular-nums;
-}
-#delta {
-  display: block;
-  font-size: 13px;
-}
-h2 {
-  font-size: 17px;
-  letter-spacing: -0.4px;
-}
+#meter { stroke: var(--green) }
+#coverageCard:has(.warn) #meter { stroke: var(--amber) }
+.warn { color: var(--warning) }
+.pos { color: var(--green) }
+.neg { color: var(--negative) }
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 335px;
+  grid-template-columns: minmax(0, 1fr) 348px;
   gap: 18px;
 }
-.panel {
-  background: white;
-  border: 1px solid #dfe4ec;
+.panel, dialog {
+  background: var(--surface);
   border-radius: 14px;
-  box-shadow: 0 3px 7px #11264804;
-  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #29292904, 0 5px 18px #29292903;
 }
-.tools,
-.legend {
-  padding: 12px 18px;
-  gap: 8px;
-}
-.legend b {
-  color: #263750;
-  font-variant-numeric: tabular-nums;
-}
-#coverageDetail {
-  font-size: 12px;
-}
-.tools {
-  border-bottom: 1px solid #eef1f5;
-}
-#frames {
-  margin-right: auto;
-  display: flex;
-  gap: 2px;
-}
-button {
-  background: white;
-  color: #465571;
-  padding: 8px 12px;
-  border: 1px solid #dce1eb;
-  border-radius: 7px;
-  font:
-    600 13px system-ui,
-    sans-serif;
-  cursor: pointer;
-}
+.chart { display: flex; flex-direction: column; min-width: 0; overflow: hidden }
+.tools { padding: 10px var(--pad); border-bottom: 1px solid var(--divider) }
+#frames { margin-right: auto; padding: 3px; background: var(--soft); border-radius: 10px; gap: 1px }
 #frames button {
-  border-color: transparent;
-}
-button:hover {
-  background: #f3f5fb;
-}
-button.active,
-#frames button.active {
-  background: #192943;
-  color: white;
-}
-button:disabled {
-  opacity: 0.46;
-  cursor: default;
-}
-button[aria-pressed='true'],
-#recent {
-  background: #efedff;
-  color: #5545bd;
-  border-color: transparent;
-}
-#plot {
-  height: clamp(405px, 49vh, 660px);
-  margin: 0 10px;
-  flex: 1 0 auto;
-}
-.legend {
-  border-top: 1px solid #eef1f5;
-  gap: 18px;
-  color: #586981;
-  font-size: 12px;
-}
-.legend span:before {
-  background: #bc7205;
-}
-.legend span:nth-child(2):before {
-  background: #2d83d6;
-}
-.legend span:nth-child(3):before {
-  background: #7862c9;
-}
-aside,
-.lab {
-  padding: 20px;
-}
-.row {
-  justify-content: space-between;
-}
-p {
-  line-height: 1.55;
-}
-#recent {
+  min-width: 44px;
+  min-height: 31px;
   padding: 6px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
 }
-#period {
-  font-size: 13px;
-  display: block;
-  min-height: 18px;
+#frames button:hover { background: var(--hover) }
+#frames button[aria-pressed="true"] { color: var(--surface); background: var(--selected) }
+#lens[aria-pressed="true"], #recent {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  border-color: transparent;
 }
+#lens[aria-pressed="true"]:hover, #recent:hover, #previous:hover { background: var(--accent-hover) }
+#reset { min-width: 80px }
+#reset.live-action, #repair:enabled, #disconnect.paused {
+  color: white;
+  background: #007562;
+  border-color: #007562;
+}
+#reset.live-action:hover, #repair:enabled:hover, #disconnect.paused:hover { background: #005b50 }
+#plot { height: clamp(350px, 49vh, 640px); flex: 1 0 auto; margin: 0 10px }
+.chart-foot { border-top: 1px solid var(--divider); padding: 9px var(--pad); gap: 16px }
+#hint { flex: 1 }
+.legend { flex: 1; gap: 17px; color: var(--muted); font-size: 12px; white-space: nowrap }
+.legend b { color: var(--ink); margin-left: 2px }
+.legend span::before { background: var(--amber) }
+.legend span:nth-child(2)::before { background: var(--repair) }
+.legend span:nth-child(3)::before { background: var(--accent); border-radius: 1px; transform: rotate(45deg) }
+#coverageDetail { margin-left: auto; font-size: 12px }
+.zoom { gap: 0 }
+.zoom button { padding: 4px; min-height: 30px; width: 34px }
+#out { border-radius: 7px 0 0 7px }
+#in { border-radius: 0 7px 7px 0; margin-left: -1px }
+#jump, #back { display: none; color: var(--accent-text) }
+#review {
+  border-top: 1px solid var(--line);
+  padding: 8px var(--pad);
+  background: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  gap: 16px;
+}
+#review span::before, .key span::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 3px;
+  background: var(--match);
+  margin: 0 6px 3px 0;
+}
+#review span + span::before { background: var(--outcome) }
+#return { margin-left: auto }
+
+/* Keep the analysis dimensions stable while results are replaced. */
+aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 544px;
+  padding: 16px var(--pad);
+  scroll-margin: 10px;
+}
+.row { justify-content: space-between }
+h2 { font-size: 17px; letter-spacing: -.4px; gap: 8px }
+h2 .icon { color: var(--accent); width: 21px; height: 21px; stroke-width: 2 }
+#recent { min-height: 30px; padding: 6px 10px }
+.intro { margin: 9px 0 14px }
+#period { font-size: 13px; min-height: 19px }
 #slots {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 4px;
-  margin-top: 9px;
+  margin-top: 8px;
 }
-#slots span {
-  border-radius: 2px;
-  height: 5px;
-  background: #cfd6e2;
+#slots span { height: 5px; border-radius: 3px; background: var(--line) }
+#slots .complete { background: var(--accent) }
+#slots .missing, #slots .nonpositive {
+  background: repeating-linear-gradient(125deg, var(--amber) 0 3px, var(--warning-bg) 3px 5px);
 }
-#slots .complete {
-  background: #7365de;
-}
-#slots .missing,
-#slots .nonpositive {
-  background: #c57908;
-}
-#slots .forming {
-  background: repeating-linear-gradient(125deg, #5c8bcb 0 3px, #e1ecfa 3px 6px);
-}
+#slots .forming { background: repeating-linear-gradient(125deg, var(--repair) 0 3px, var(--divider) 3px 6px) }
 #reason {
-  font-size: 13px;
-  color: #5e451b;
+  color: var(--warning);
   padding: 12px;
-  background: #fff6e4;
-  border-radius: 7px;
+  border-radius: 8px;
+  background: var(--warning-bg);
+  margin: 14px 0 10px;
 }
-#previous {
-  color: #5141af;
-  background: #f5f3ff;
-  border-color: #e1ddff;
-  width: 100%;
+#previous { color: var(--accent-text); background: var(--accent-bg); border-color: var(--accent-hover); width: 100% }
+#paths { width: 100%; height: clamp(105px, 14svh, 170px); margin: 8px 0 }
+#paths > path { stroke: var(--divider) }
+#wash stop { stop-color: var(--accent) }
+#end { fill: var(--accent); stroke: var(--surface) }
+#traces polyline { stroke: var(--trace) }
+#traces polyline:last-child { stroke: var(--accent) }
+#traces polyline.reviewed { stroke: var(--match); stroke-width: 2.5 }
+#traces:has(.reviewed) polyline:not(.reviewed, :last-child),
+#traces.preview polyline:not(:last-child) { opacity: .45 }
+#traces.preview polyline.highlight { stroke: var(--match); stroke-width: 2.5; opacity: 1 }
+.key { font-size: 12px; color: var(--muted); gap: 14px }
+.key span::before { background: var(--accent) }
+.key span + span::before { background: var(--trace) }
+table { width: 100%; border-spacing: 0; margin-top: 12px; text-align: right; font-size: 13px }
+th { color: var(--muted); font-weight: 500; font-size: 12px }
+th, td { border-bottom: 1px solid var(--divider); padding: 7px 0 }
+th:first-child, td:first-child { text-align: left }
+td { font-weight: 550; padding: 2px 0 }
+tbody tr { position: relative }
+tbody button {
+  background: transparent;
+  color: var(--link);
+  padding: 7px 0;
+  border: none;
+  min-height: 34px;
 }
-#sample {
-  margin: 12px 0 0;
-  color: #3a4c67;
-  font-size: 12px;
-  font-weight: 600;
-}
-#sample:not([hidden]) + #note {
-  margin-top: 5px;
-}
-#paths {
-  display: block;
-  width: 100%;
-  max-height: 155px;
-  margin: 10px 0 5px;
-}
-.key {
-  font-size: 12px;
-  color: #677588;
-  justify-content: flex-start;
-}
-.key span:before {
-  content: '';
-  display: inline-block;
-  vertical-align: middle;
-  width: 17px;
-  height: 3px;
-  background: #6551d9;
-  margin-right: 6px;
-}
-.key span + span:before {
-  background: #92a6bc;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font:
-    13px Consolas,
-    monospace;
-  margin-top: 16px;
-  text-align: right;
-}
-th {
-  font:
-    500 12px system-ui,
-    sans-serif;
-  color: #687890;
-}
-th,
-td {
-  padding: 8px 0;
-  border-bottom: 1px solid #edf0f6;
-}
-th:first-child,
-td:first-child {
-  text-align: left;
-}
-#note {
-  margin-bottom: 0;
-  font-size: 12px;
-}
+tbody button::before { content: ''; position: absolute; inset: 0 }
+tbody button::after { content: '↗'; color: var(--accent-text); font-size: 14px }
+tbody tr:is(:hover, :focus-within, :has([aria-pressed="true"])) { background: var(--review) }
+tbody button:enabled:hover { background: transparent }
+tbody button[aria-pressed="true"]::after { content: '✓' }
+#sample { margin: 12px 0 4px; color: var(--control); font-size: 12px; font-weight: 600 }
+#note { order: 1; font-size: 12px }
+aside.empty :is(#paths, .key, table), aside.no-matches :is(.key, table) { display: none }
+aside.empty #note { margin-top: 15px }
 .lab {
   grid-column: 1 / -1;
-}
-.buttons {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 15px 0 10px;
-  gap: 8px;
+  grid-template-columns: minmax(302px, 1fr) minmax(545px, 1.7fr);
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px var(--pad) 13px;
 }
-.lab #metric {
+#metric { display: block; margin-top: 3px; font-size: 12px }
+#disconnect { background: var(--soft); min-width: 104px }
+#disconnect:hover { background: var(--hover) }
+.buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px }
+.buttons button { min-height: 38px; padding-inline: 4px }
+.buttons button:enabled .icon { color: var(--accent) }
+#repair:enabled .icon { color: white }
+#log {
+  grid-column: 1 / -1;
   display: block;
-  margin: 4px 0 0;
+  border-top: 1px solid var(--divider);
+  min-height: 30px;
+  padding-top: 10px;
 }
-#disconnect {
-  color: #243651;
-  background: #f5f7fb;
+#log::before { content: '›'; color: var(--accent); margin-right: 8px; font-weight: 800 }
+dialog {
+  width: min(470px, 94%);
+  color: var(--ink);
+  padding: 22px;
+  box-shadow: 0 12px 65px #10101040;
 }
-#disconnect:hover {
-  background: #e8edf7;
+dialog::backdrop { background: #111111a3 }
+dialog h2 { font-size: 21px }
+dialog p, dd { font-size: 14px; color: var(--muted); margin-top: 6px }
+dt, h3 { margin-top: 16px; font-size: 14px; font-weight: 700 }
+h3 { border-top: 1px solid var(--line); padding-top: 16px }
+kbd { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 0 4px }
+body:has(dialog[open]) { overflow: hidden }
+@media (max-width: 1100px) {
+  :root { --pad: 14px }
+  .grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 14px }
+  .lab { grid-template-columns: minmax(0, 1fr) 510px; column-gap: 16px }
+  .buttons { gap: 6px }
+  .buttons button { font-size: 12px }
+  .legend { gap: 12px }
+  #coverageDetail { display: none }
 }
-#repair:enabled {
-  color: #fff;
-  background: #007562;
-  border-color: #007562;
+@media (min-width: 941px) and (max-height: 809px) and (pointer: fine) {
+  nav { height: 50px }
+  .heading { margin-block: 11px }
+  .grid { row-gap: 12px }
+  aside { min-height: 490px; padding-block: 12px }
+  .intro { margin-block: 6px 8px }
+  #paths { height: 96px; margin-block: 4px }
+  table { margin-top: 5px }
+  #sample { margin-top: 8px }
+  .lab { padding-block: 11px; row-gap: 8px }
+  #log { padding-top: 7px; min-height: 26px }
+  main { padding-bottom: 10px }
+}
+@media (max-width: 940px) {
+  .grid { grid-template-columns: 100%; gap: 12px }
+  .lab { grid-row: 2; grid-template-columns: 100%; gap: 10px; padding-block: 14px 10px }
+  #plot { height: 395px }
+  #jump, #back { display: inline-flex; order: 2 }
+  #jump::after { content: '↓' }
+  #back::after { content: '↑' }
+  .zoom { order: 3 }
+  #paths { height: clamp(120px, 30vw, 185px) }
+  aside { min-height: 0 }
+  .buttons button { font-size: 13px }
 }
 @media (max-width: 620px) {
-  .buttons {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lab #metric {
-    font-size: 11px;
-  }
+  :root { --pad: 12px }
+  nav { gap: 4px; height: 52px }
+  .studio, #guide span, .symbol .long, #coverageCard .long { display: none }
+  #theme, #guide { border: none; padding: 0; width: 44px; margin: 0; background: transparent }
+  #theme .icon, #guide .icon { width: 21px; height: 21px }
+  .brand { font-size: 21px; gap: 7px }
+  .brand svg { width: 25px }
+  main { width: 96% }
+  .heading { margin: 14px 5px; justify-content: space-between; gap: 5px }
+  .symbol i, #coverageCard svg { display: none }
+  .symbol span { font-size: 11px }
+  h1, #quote { font-size: 20px; line-height: 1.24 }
+  #delta { font-size: 11px; white-space: nowrap }
+  .quote { border: 0; padding: 0; flex: 0 0 118px }
+  #coverageCard { text-align: right; flex: 0 0 85px; margin: 0 }
+  #coverageCard span { font-size: 11px }
+  #coverageCard strong { font-size: 18px }
+  .tools { padding: 7px; gap: 6px }
+  button { font-size: 12px; padding: 7px; gap: 5px }
+  #frames { padding: 2px; gap: 0 }
+  #frames button { min-width: 40px; padding: 6px }
+  #reset { min-width: 61px }
+  #plot { height: clamp(220px, 48svh, 372px); margin: 0 }
+  .chart-foot { flex-wrap: wrap; row-gap: 3px; padding: 9px var(--pad) 6px }
+  .legend { flex-basis: 100%; justify-content: space-between; gap: 4px }
+  #hint { flex-basis: 100%; font-size: 12px }
+  #jump { margin-right: auto }
+  #review { padding: 6px 8px; gap: 9px; font-size: 11px }
+  #review span::before { width: 10px; margin-right: 4px }
+  #return { padding-inline: 5px }
+  #metric { font-size: 11px }
+  #disconnect { min-width: 90px }
+  .buttons { grid-template-columns: 1fr 1fr; gap: 7px }
+  #log { font-size: 12px; min-height: 46px }
+  aside { padding-inline: 16px }
+  #back { margin-top: 8px }
 }
-footer {
-  text-align: center;
-  padding: 20px 0;
+@media (max-width: 390px) {
+  .tools { gap: 4px; padding-inline: 5px }
+  .symbol span { display: block; max-width: 96px }
+  .symbol { min-width: 0 }
+  .quote { flex-basis: 110px }
+  #coverageCard { flex-basis: 62px }
+  #lens .icon { display: none }
+  h1, #quote { font-size: 18px }
+  .legend, #metric { font-size: 11px }
+  .buttons button { font-size: 12px }
 }
-footer span {
-  display: block;
-  margin-top: 5px;
+@media (max-width: 374px) {
+  nav { gap: 0; width: 96% }
+  #status { font-size: 11px }
+  .brand { gap: 4px; font-size: 19px }
 }
-#log {
-  display: block;
-  min-height: 20px;
+@media (max-width: 350px) {
+  :root { --pad: 9px }
+  #frames button { min-width: 38px; padding-inline: 3px }
+  #lens { padding-inline: 4px }
+  #reset { min-width: 56px; padding-inline: 3px }
+  .buttons .icon { width: 14px }
+  #metric { font-size: 10px }
+  .legend span::before { margin-right: 4px }
+  aside { padding-inline: 12px }
+  th, tbody button { font-size: 11px }
+  #review { gap: 6px; padding-inline: 5px }
 }
-.pos {
-  color: #008270;
+@media (pointer: coarse), (max-width: 620px) {
+  #theme { width: 44px }
+  button, #frames button, #recent, tbody button, #theme, #guide, .zoom button, .buttons button, #jump, #back { min-height: 44px }
+  .zoom button { width: 44px }
+  #plot { height: clamp(215px, 48svh, 372px) }
 }
-.neg {
-  color: #ce4357;
+@media (min-width: 621px) and (max-width: 700px) {
+  .chart-foot { gap: 8px }
+  .legend { gap: 8px; font-size: 11px }
+  #jump { font-size: 12px }
 }
-@media (max-width: 940px) {
-  .grid {
-    grid-template-columns: 100%;
-  }
-  /* Keep the feed controls stationary when a gap hides comparison results. */
-  .lab {
-    grid-row: 2;
-  }
-  #plot {
-    height: 400px;
-  }
-  #paths {
-    max-height: 190px;
-  }
+@media (min-width: 621px) and (max-width: 940px) and (max-height: 500px) {
+  .tools, .chart-foot, #review { padding-block: 4px }
+  #plot { height: clamp(160px, 100svh - 178px, 320px) }
 }
-#review:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 18px;
-  border-top: 1px solid #dee6f1;
-  font-size: 12px;
-  font-weight: 600;
-  background: #f7faff;
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none }
 }
-#review span:before {
-  content: '';
-  display: inline-block;
-  width: 12px;
-  height: 3px;
-  background: #346caf;
-  margin: 0 6px 3px 0;
-}
-#review span + span:before {
-  background: #16817c;
-}
-#return {
-  margin-left: auto;
-  padding: 6px 9px;
-}
-tbody button {
-  display: block;
-  font: inherit;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  padding: 9px 2px;
-  color: #285e9e;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-tbody button:after {
-  content: ' ↗';
-  text-decoration: none;
-  display: inline-block;
-  margin-left: 5px;
-}
-tbody button[aria-pressed='true'],
-tbody button:hover {
-  background: #eaf3ff;
-  color: #204e82;
-}
-td {
-  padding: 2px 0;
-}
-#reset {
-  min-width: 74px;
-}
-#metric,
-#quote,
-#delta,
-#period {
-  font-variant-numeric: tabular-nums;
-}
-button:focus-visible {
-  outline: 2px solid #654cca;
-  outline-offset: 2px;
-}
-.grid > section:not(.lab) {
-  display: flex;
-  flex-direction: column;
-}
-aside.empty :is(#paths, .key, table) {
-  display: none;
-}
-aside.empty #note {
-  padding: 18px;
-  border-radius: 8px;
-  background: #f4f6fa;
-  font-size: 14px;
-}
-@media (min-width: 941px) {
-  aside {
-    min-height: 572px;
-    padding: 16px 20px;
-  }
-  aside p {
-    margin: 9px 0;
-  }
-  #paths {
-    max-height: 125px;
-  }
-  table {
-    margin-top: 8px;
-  }
-  #sample {
-    margin-top: 8px;
-  }
-  .lab {
-    display: grid;
-    grid-template-columns: minmax(300px, 1fr) minmax(500px, 1.45fr);
-    align-items: center;
-    gap: 10px 22px;
-    padding: 16px 20px;
-  }
-  .lab .buttons {
-    margin: 0;
-  }
-  .lab #log {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 940px) {
-  aside {
-    min-height: 595px;
-  }
-}
-@media (max-width: 560px) {
-  nav span,
-  .symbol i {
-    display: none;
-  }
-  .symbol span {
-    font-size: 11px;
-  }
-  #coverageCard {
-    margin: 0;
-  }
-  #coverageCard span {
-    font-size: 10px;
-  }
-  #coverageCard strong {
-    font-size: 17px;
-  }
-  #delta {
-    font-size: 11px;
-  }
-  .legend {
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-  #coverageDetail {
-    display: none;
-  }
-  #log {
-    min-height: 40px;
-  }
-  footer span {
-    display: none;
-  }
-  main {
-    width: 96%;
-  }
-  .tools,
-  .legend {
-    padding: 10px 6px;
-    gap: 5px;
-  }
-  button {
-    font-size: 12px;
-    padding: 7px;
-  }
-  .heading {
-    justify-content: space-between;
-    margin: 18px 6px;
-  }
-  h1,
-  strong {
-    font-size: 20px;
-  }
-  .legend,
-  #metric {
-    font-size: 11px;
-  }
-  .lab {
-    padding: 14px;
-  }
-  #plot {
-    height: 345px;
-    margin: 0;
-  }
-  #review:not([hidden]) {
-    padding: 7px;
-    gap: 8px;
-    font-size: 11px;
-  }
-  #return {
-    padding: 7px 5px;
-  }
-  #reset {
-    min-width: 55px;
-  }
-  #frames button {
-    padding: 9px 6px;
-  }
-  .heading {
-    gap: 5px;
-  }
-  .legend {
-    gap: 8px;
-  }
-  .lab .row {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  #metric {
-    margin-left: 0;
-  }
-}
-@media (max-width: 360px) {
-  #coverageCard span {
-    max-width: 58px;
-  }
-  .symbol span {
-    max-width: 100px;
-    display: block;
-  }
-  h1,
-  strong {
-    font-size: 17px;
-  }
-  #frames button {
-    padding: 9px 4px;
-  }
-  .legend small {
-    display: none;
-  }
-  .tools {
-    gap: 3px;
-  }
-  .tools button {
-    padding: 7px 5px;
-  }
-}
-@media (pointer: coarse), (max-width: 560px) {
-  button {
-    min-height: 44px;
-  }
-  #frames button {
-    min-width: 40px;
-  }
-  .tools {
-    flex-wrap: wrap;
-  }
-  #plot {
-    height: clamp(215px, 52svh, 380px);
-  }
-  aside.empty {
-    min-height: 0;
-  }
-}
-@media (min-width: 941px) and (pointer: coarse) {
-  aside,
-  aside.empty {
-    min-height: 592px;
-  }
-}
-@media (max-width: 940px) {
-  .lab #log {
-    min-height: 40px;
-  }
-}
-#checks{padding:10px 14px;margin-top:12px;font-size:13px}#checks ul{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:8px 0}#checks li:before{content:"○ "}#checks .done{color:#00685b}#checks .done:before{content:"✓ "}#progress{float:right}#checks details{color:#52637a}</style>
+#checks{padding:10px 14px;margin-top:12px;font-size:13px}#checks ul{display:flex;flex-wrap:wrap;gap:8px 15px;list-style:none;padding:0;margin:8px 0}#checks li:before{content:"○ "}#checks .done{color:var(--green)}#checks .done:before{content:"✓ "}#progress{float:right}#checks details{color:var(--muted)}</style>
   </head>
   <body>
     <header>
-      <nav>
-        <b class="brand"
-          ><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#a599ff" stroke-width="5">
-            <path d="M2 25L14 5M10 28L23 6M20 28L30 11" /></svg
-          >Strata</b
-        ><span>Chart studio</span><small id="status" role="status">Connecting</small>
+      <nav aria-label="Chart studio">
+        <b class="brand">
+          <svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="var(--gold)" stroke-width="5">
+            <path d="M2 25L14 5M10 28L23 6M20 28L30 11" />
+          </svg>MyChart
+        </b>
+        <span class="studio">Chart studio</span>
+        <small id="status" role="status">Connecting</small>
+        <button id="theme" aria-label="Dark mode" aria-pressed="false">
+          <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20.8 14a9 9 0 0 1-10.8-10.8A9 9 0 1 0 20.8 14Z"/>
+          </svg>
+          <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </svg>
+        </button>
+        <button id="guide" aria-haspopup="dialog" aria-label="Chart guide">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14m0 3h.01"/>
+          </svg><span>Guide</span>
+        </button>
       </nav>
     </header>
     <main><section id="checks" class="panel"><b id="progress">0 of 6</b><b>Offline phone check</b>
     <ul><li data-test="feed">feed</li><li data-test="tap">tap</li><li data-test="pan">pan</li><li data-test="pinch">pinch</li><li data-test="rotate">rotate</li><li data-test="replay">replay</li></ul>
     <details><summary>How to test</summary><p>Wait for a price change. Tap a candle near the center, drag sideways, then spread two fingers on the chart. Rotate the phone. In Feed lab, disconnect for three seconds and reconnect. All checks run locally. Replay uses a timer.</p></details></section>
-      <section class="heading">
+      <section class="heading" aria-label="Market summary">
         <div class="symbol">
-          <i>&#8383;</i>
+          <i aria-hidden="true">&#8383;</i>
           <div>
             <h1>BTC / USD</h1>
-            <span>Simulated spot market</span>
+            <span>Simulated spot<span class="long"> market</span></span>
           </div>
         </div>
-        <div><strong id="quote">...</strong><span id="delta">Last minute</span></div>
-        <div id="coverageCard"><span>Visible coverage</span><strong id="coverage">—</strong></div>
+        <div class="quote"><strong id="quote">...</strong><span id="delta">Last minute</span></div>
+        <div id="coverageCard" title="Received source minutes divided by expected minutes in view">
+          <svg aria-hidden="true" viewBox="0 0 38 38">
+            <circle cx="19" cy="19" r="16" />
+            <circle id="meter" cx="19" cy="19" r="16" pathLength="100" stroke-dasharray="0 100" />
+          </svg>
+          <div><span><span class="long">Visible </span>coverage</span><strong id="coverage">—</strong></div>
+        </div>
       </section>
       <div class="grid">
-        <section class="panel">
+        <section class="panel chart" id="chart" aria-label="Price chart">
           <div class="tools">
             <div id="frames" role="group" aria-label="Timeframe">
-              <button data-s="60" aria-pressed="true" class="active">1m</button
-              ><button data-s="300" aria-pressed="false">5m</button
-              ><button data-s="900" aria-pressed="false">15m</button
-              ><button data-s="3600" aria-pressed="false">1h</button>
+              <button data-s="60" aria-pressed="true" title="1 minute">1m</button>
+              <button data-s="300" aria-pressed="false" title="5 minutes">5m</button>
+              <button data-s="900" aria-pressed="false" title="15 minutes">15m</button>
+              <button data-s="3600" aria-pressed="false" title="1 hour">1h</button>
             </div>
             <button id="lens" aria-pressed="true" title="Show missing, repaired and corrected candles">
-              Integrity</button
-            ><button id="reset">Go live</button>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8.5 11.5l2.5 2.6 4.7-5"/>
+              </svg>Integrity
+            </button>
+            <button id="reset">Go live</button>
           </div>
           <div id="plot" aria-label="Interactive candlestick chart"></div>
-          <div class="legend">
-            <span>Missing <b id="missing">0</b></span
-            ><span>Backfilled <b id="backfilled">0</b></span>
-            <span>Corrected <b id="corrected">0</b></span
-            ><small id="coverageDetail"></small>
+          <div class="chart-foot">
+            <div class="legend">
+              <span title="Missing one-minute observations">Missing <b id="missing">0</b></span>
+              <span title="Candles with a late insertion">Backfilled <b id="backfilled">0</b></span>
+              <span title="Candles with a revision to an older observation">Corrected <b id="corrected">0</b></span>
+              <small id="coverageDetail"></small>
+            </div>
+            <small id="hint" hidden>Drag to pan · Select a candle to inspect</small>
+            <a id="jump" href="#echo">Pattern echo</a>
+            <div class="zoom" role="group" aria-label="Chart zoom">
+              <button id="out" aria-label="Zoom out" title="Zoom out">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+              </button>
+              <button id="in" aria-label="Zoom in" title="Zoom in">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>
+              </button>
+            </div>
           </div>
           <div id="review" hidden>
             <span>Match</span><span>Next 5 bars</span><button id="return">Back to selection</button>
           </div>
         </section>
-        <aside class="panel">
+        <aside class="panel" id="echo" aria-labelledby="echo-title" tabindex="-1">
           <div class="row">
-            <h2>Pattern echo</h2>
-            <button id="recent">Latest</button>
+            <h2 id="echo-title">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M2 10l5-6 6 7 4-5 5 4M2 19l5-6 6 7 4-5 5 4"/>
+              </svg>Pattern echo
+            </h2>
+            <button id="recent" title="Follow the latest 12 closes">Latest</button>
           </div>
-          <p>Pick a candle to compare 12 closes. Select a match to inspect the next 5 bars.</p>
+          <p class="intro">Select a candle to compare 12 closing prices. Choose a match to see what happened next.</p>
           <b id="period"></b>
           <div id="slots" role="img" aria-label="Selected window"></div>
-          <p id="reason"></p>
+          <p id="reason" hidden></p>
           <button id="previous" hidden>Find previous complete window</button>
-          <svg id="paths" role="img" aria-label="Rebased price paths" viewBox="0 0 278 135"></svg>
-          <div class="row key"><span>Selected</span><span>Earlier matches</span></div>
-          <table>
+          <p id="note"></p>
+          <svg id="paths" role="img" aria-label="Changes from the first close" viewBox="0 0 278 120">
+            <defs>
+              <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-opacity=".18"/>
+                <stop offset="1" stop-opacity=".01"/>
+              </linearGradient>
+            </defs>
+            <path d="M6 30H270M6 60H270M6 90H270" fill="none"/>
+            <polygon id="area" fill="url(#wash)"/>
+            <g id="traces" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+            <circle id="end" r="3.8" stroke-width="1.5"/>
+          </svg>
+          <div class="key"><span>Selected</span><span>Earlier matches</span></div>
+          <table aria-label="Inspect earlier matches and five-bar historical returns">
             <thead>
               <tr>
                 <th>Match (UTC)</th>
@@ -717,46 +616,69 @@ aside.empty #note {
             <tbody></tbody>
           </table>
           <p id="sample"></p>
-          <p id="note"></p>
+          <a id="back" href="#chart">Back to chart</a>
         </aside>
-        <section class="panel lab">
+        <section class="panel lab" aria-labelledby="lab-title">
           <div class="row">
             <div>
-              <h2>Feed lab</h2>
+              <h2 id="lab-title">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Feed lab
+              </h2>
               <small id="metric"></small>
             </div>
             <button id="disconnect">Disconnect</button>
           </div>
           <div class="buttons">
-            <button id="duplicate">Duplicate</button><button id="correct">Correct past bar</button
-            ><button id="skip">Skip next bar</button><button disabled id="repair">Backfill</button>
+            <button id="duplicate" title="Resend the latest snapshot">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/>
+              </svg>Duplicate
+            </button>
+            <button id="correct" title="Increase a previous candle’s high">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M4 15L16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5"/>
+              </svg>Correct past bar
+            </button>
+            <button id="skip" title="Withhold the next minute to simulate a gap">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg>Skip next bar
+            </button>
+            <button disabled id="repair" title="Restore a skipped candle after a newer one arrives">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7M12 8v5l3 2"/></svg>Backfill
+            </button>
           </div>
-          <output id="log"
-            >One update per second. Each simulated minute has a forming price and a closing
-            revision.</output
-          >
+          <output id="log">One update per second. Try Skip next bar, then Backfill to repair the gap.</output>
         </section>
       </div>
-      <footer>
-        Drag to pan · Scroll or pinch to zoom · Tap to inspect
-        <span
-          >Focus the chart and use ← → to inspect, + / − to zoom, Enter to compare and Esc to go
-          live.</span
-        >
-      </footer>
     </main>
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="row">
+        <h2 id="help-title">Chart guide</h2>
+        <form method="dialog"><button aria-label="Close guide" autofocus>Close</button></form>
+      </div>
+      <p>The quote shows the latest simulated minute, even while you explore history. Chart times are in UTC.</p>
+      <dl>
+        <dt>Inspect a price</dt><dd>Hover or tap a candle. The strip above the chart shows its open, high, low and close.</dd>
+        <dt>Change the view</dt><dd>Drag sideways to pan. Pinch, scroll or use the zoom buttons. Go live returns to the newest candle.</dd>
+        <dt>Compare a move</dt><dd>Select a candle, then choose a date in Pattern echo. Blue marks the earlier match. Teal marks the next five bars.</dd>
+        <dt>Check the feed</dt><dd>Integrity marks missing minutes in amber. In Feed lab, skip a bar and wait for a newer one before using Backfill. Disconnect and reconnect to test replay.</dd>
+      </dl>
+      <h3>Keyboard shortcuts</h3>
+      <p>Focus the chart, then use <kbd>←</kbd> <kbd>→</kbd> to inspect, <kbd>+</kbd> <kbd>−</kbd> to zoom, <kbd>Enter</kbd> to compare and <kbd>Esc</kbd> to resume live view.</p>
+    </dialog>
     <script type="module">const offline=true;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const floorTime = (t, s) => Math.floor(t / s) * s
-function lower(a, t) {
-  let i = 0,
-    j = a.length
-  while (i < j) {
-    const m = (i + j) >>> 1
-    if (a[m].time < t) i = m + 1
-    else j = m
+
+// First index at or after the timestamp, also the insertion point for a gap.
+function lower(rows, time) {
+  let left = 0
+  let right = rows.length
+  while (left < right) {
+    const mid = (left + right) >>> 1
+    if (rows[mid].time < time) left = mid + 1
+    else right = mid
   }
-  return i
+  return left
 }
 
 function clean({ time, open, high, low, close, revision = 0, final = true }, step) {
@@ -827,43 +749,50 @@ class Store {
     }
     return b
   }
-  refresh(t) {
-    const start = floorTime(t, this.frame),
-      i = lower(this.raw, start),
-      j = lower(this.bars, start)
-    const exists = this.bars[j]?.time === start
-    if (this.raw[i]?.time < start + this.frame) this.bars.splice(j, +exists, this.aggregate(i))
-    else if (exists) this.bars.splice(j, 1)
+  refresh(time) {
+    const start = floorTime(time, this.frame)
+    const first = lower(this.raw, start)
+    const index = lower(this.bars, start)
+    const exists = this.bars[index]?.time === start
+    // Rebuild from the source rows. A revision can lower the previous high.
+    if (this.raw[first]?.time < start + this.frame) {
+      this.bars.splice(index, exists ? 1 : 0, this.aggregate(first))
+    } else if (exists) {
+      this.bars.splice(index, 1)
+    }
   }
+
   push(row) {
-    const r = clean(row, this.step),
-      a = this.raw,
-      i = lower(a, r.time),
-      old = a[i]
-    let status = 'append'
-    if (old?.time === r.time) {
-      if (old.revision > r.revision) return 'stale'
-      if (old.revision === r.revision)
-        return ['open', 'high', 'low', 'close', 'forming'].every((k) => old[k] === r[k])
-          ? 'duplicate'
-          : 'conflict'
-      r.repaired = old.repaired
-      r.corrected = i < a.length - 1 || old.corrected
-      status = i < a.length - 1 ? 'correction' : 'replace'
-      a[i] = r
-    } else {
-      if (!i && a.length === this.limit) return 'expired'
-      if (old) {
-        r.repaired = true
-        status = 'backfill'
+    const incoming = clean(row, this.step)
+    const index = lower(this.raw, incoming.time)
+    const current = this.raw[index]
+    const grouped = this.bars !== this.raw
+    let status
+
+    if (current?.time === incoming.time) {
+      if (current.revision > incoming.revision) return 'stale'
+      if (current.revision === incoming.revision) {
+        const same = ['open', 'high', 'low', 'close', 'forming'].every(
+          key => current[key] === incoming[key]
+        )
+        return same ? 'duplicate' : 'conflict'
       }
-      a.splice(i, 0, r)
-      if (a.length > this.limit) {
-        const evicted = a.shift()
-        if (this.bars !== a) this.refresh(evicted.time)
+      const historical = index < this.raw.length - 1
+      incoming.repaired = current.repaired
+      incoming.corrected = historical || current.corrected
+      status = historical ? 'correction' : 'replace'
+      this.raw[index] = incoming
+    } else {
+      if (index === 0 && this.raw.length === this.limit) return 'expired'
+      status = current ? 'backfill' : 'append'
+      if (current) incoming.repaired = true
+      this.raw.splice(index, 0, incoming)
+      if (this.raw.length > this.limit) {
+        const evicted = this.raw.shift()
+        if (grouped) this.refresh(evicted.time)
       }
     }
-    if (this.bars !== a) this.refresh(r.time)
+    if (grouped) this.refresh(incoming.time)
     return status
   }
   coverage(b) {
@@ -1054,20 +983,51 @@ function echo(store, end) {
 
 
 
-const up = '#008976',
-  down = '#df5264',
-  amber = '#bc7205',
-  ink = '#192942'
+// All canvas colors belong to the renderer. Embedded charts may use different
+// themes on the same page, independently of the host's styling or preferences.
+const light = {
+  surface: '#ffffff', grid: '#ededed', vertical: '#f2f2f2', axis: '#616161',
+  ink: '#292929', muted: '#626262', crosshair: '#797979', label: '#ffffff',
+  strip: '#f8f8f8', selectedStrip: '#fff8dc', divider: '#e5e5e5', accent: '#735600',
+  up: '#008976', down: '#df5264', gain: '#007464', loss: '#c5364e',
+  gap: '#ffead6', missing: '#bc7205', warning: '#965702',
+  corrected: '#a37c00', backfilled: '#2d83d6',
+  selection: '#a37c00', match: '#346caf', outcome: '#16817c', tint: '12',
+}
+const dark = {
+  surface: '#222222', grid: '#353535', vertical: '#303030', axis: '#bdbdbd',
+  ink: '#f5f5f5', muted: '#bdbdbd', crosshair: '#cecece', label: '#141414',
+  strip: '#2c2c2c', selectedStrip: '#352f1d', divider: '#393939', accent: '#f0cc50',
+  up: '#35d3b0', down: '#ff7289', gain: '#56e3c1', loss: '#ff8ca0',
+  gap: '#492e22', missing: '#ffab58', warning: '#ffd391',
+  corrected: '#dbb321', backfilled: '#62b4ff',
+  selection: '#dbb321', match: '#79baff', outcome: '#51dace', tint: '21',
+}
+function paletteFor(theme) {
+  if (theme === 'dark') return dark
+  if (theme === 'light') return light
+  throw new RangeError('Invalid theme')
+}
+
 const stamp = (t, long, seconds = false) =>
   new Date(t * 1000)
     .toISOString()
     .slice(long ? 5 : 11, seconds ? 19 : 16)
     .replace('T', ' ')
-function layout(store, view, w, h, digits) {
-  const width = Math.max(1, w - 64 - digits * 6)
-  // Only a live viewport refits. Manual zoom and historical windows keep their span.
-  if (view.follow) view.span = clamp(Math.floor(width / 7.5), 12, 90)
+// A host can zoom immediately after loading history, before the first paint.
+// Fit the same live window in both paths without doing a full layout twice.
+function syncViewport(store, view, hostWidth, digits) {
+  const width = Math.max(1, hostWidth - 64 - digits * 6)
+  if (view.follow) {
+    const pixelsPerSlot = hostWidth <= 540 ? 8.25 : 7.5
+    view.span = clamp(Math.floor(width / pixelsPerSlot), 12, 90)
+  }
   view.sync(store)
+  return width
+}
+
+function layout(store, view, w, h, digits) {
+  const width = syncViewport(store, view, w, digits)
   const step = store.frame,
     right = view.end,
     left = right - view.span * step
@@ -1090,6 +1050,11 @@ function layout(store, view, w, h, digits) {
   }
   const pad = Math.max((hi - lo) * 0.12, 10 ** -digits * 2)
   const y = scale(lo - pad, hi + pad, height, 0)
+  const grid = ticks(y.invert(height), y.invert(0), Math.floor(height / 61), 10 ** -digits)
+    .map((value) => ({ value, py: Math.round(y.map(value)) }))
+    .filter(({ py }) => py >= 8 && py <= height - 8)
+  const last = bars.at(-1)
+  const live = last && last.time === store.bars.at(-1).time ? last : null
   return {
     width,
     height,
@@ -1097,6 +1062,8 @@ function layout(store, view, w, h, digits) {
     integrity,
     x,
     y,
+    grid,
+    live,
     step,
     pitch: width / view.span,
     left,
@@ -1107,22 +1074,32 @@ function layout(store, view, w, h, digits) {
   }
 }
 
-function draw(c, g, store, lens, selected) {
-  const { width: w, height: h, bars, x, y, step, pitch, left, right, digits } = g
-  const price = (v) => v.toFixed(digits)
+// Place all scale text on the overlay. Moving the cursor can then suppress a
+// nearby tick or live marker without touching the candle layer.
+function priceLabels(g, cursorY, colors = light) {
+  const labels = []
+  const center = (py) => clamp(py, 11, Math.max(11, g.height - 11))
+  if (cursorY != null) labels.push({ py: center(cursorY), value: g.y.invert(cursorY), color: colors.ink })
+  if (g.live) {
+    const { open, close } = g.live
+    const py = center(g.y.map(close))
+    if (!labels.length || Math.abs(labels[0].py - py) >= 24)
+      labels.push({ py, value: close, color: close >= open ? colors.gain : colors.loss })
+  }
+  return labels.concat(g.grid.filter(({ py }) => labels.every((tag) => Math.abs(py - tag.py) >= 19)))
+}
+
+function draw(c, g, store, lens, selected, colors = light) {
+  const { width: w, height: h, bars, x, y, step, pitch, left, right } = g
   c.save()
   c.translate(0, g.inset)
   c.font = '11px Consolas, monospace'
   c.textBaseline = 'middle'
-  c.fillStyle = '#fff'
+  c.fillStyle = colors.surface
   c.fillRect(0, -g.inset, g.fullWidth, h + g.inset + 33)
-  for (const p of ticks(y.invert(h), y.invert(0), Math.floor(h / 61), 10 ** -digits)) {
-    const py = Math.round(y.map(p))
-    if (py < 8 || py > h - 8) continue
-    c.fillStyle = '#edf0f4'
+  for (const { py } of g.grid) {
+    c.fillStyle = colors.grid
     c.fillRect(0, py, w, 1)
-    c.fillStyle = '#677588'
-    c.fillText(price(p), w + 9, py)
   }
   const min = ((right - left) * (step >= 3600 ? 116 : 82)) / w
   const stride =
@@ -1132,9 +1109,9 @@ function draw(c, g, store, lens, selected) {
     ].find((v) => v >= min) || Math.ceil(min / 86400) * 86400
   for (let t = floorTime(left, stride) + stride; t < right; t += stride) {
     const px = Math.round(x.map(t))
-    c.fillStyle = '#f1f3f6'
+    c.fillStyle = colors.vertical
     c.fillRect(px, 0, 1, h)
-    c.fillStyle = '#677588'
+    c.fillStyle = colors.axis
     const label = stamp(t, step >= 3600 || stride >= 86400 || t % 86400 === 0, stride < 60)
     const half = c.measureText(label).width / 2
     if (px > half && px < w - half) c.fillText(label, px - half, h + 16)
@@ -1146,13 +1123,13 @@ function draw(c, g, store, lens, selected) {
   if (selected) {
     const start = x.map(selected.start) - pitch / 2
     const band = (left, count, color) => {
-      c.fillStyle = color + '12'
+      c.fillStyle = color + colors.tint
       c.fillRect(left, 0, count * pitch, h)
       c.fillStyle = color
       c.fillRect(left, 0, count * pitch, 3)
     }
-    band(start, patternLength, selected.historical ? '#346caf' : '#7162d8')
-    if (selected.historical) band(start + patternLength * pitch, outcomeLength, '#16817c')
+    band(start, patternLength, selected.historical ? colors.match : colors.selection)
+    if (selected.historical) band(start + patternLength * pitch, outcomeLength, colors.outcome)
   }
   if (lens && store.bars.length) {
     const first = store.bars[0].time,
@@ -1163,43 +1140,45 @@ function draw(c, g, store, lens, selected) {
     for (let t = start; t <= stop; t += step) {
       if (occupied.has(t) || t === right + step / 2) continue
       const px = x.map(t) - pitch / 2
-      c.fillStyle = '#fff3d9'
+      c.fillStyle = colors.gap
       c.fillRect(px, 0, pitch, h)
-      c.fillStyle = amber
+      c.fillStyle = colors.missing
       c.fillRect(px, h - 4, pitch, 4)
     }
     for (const b of bars) {
       if (b.missing || b.repaired || b.corrected) {
         const px = x.map(b.time)
-        c.fillStyle = b.missing ? amber : b.corrected ? '#7862c9' : '#2d83d6'
+        c.fillStyle = b.missing ? colors.missing : b.corrected ? colors.corrected : colors.backfilled
         c.beginPath()
-        c.arc(px, h - 8, 3, 0, 7)
+        // Distinguish gold corrections from amber gaps by shape as well as color.
+        if (b.corrected && !b.missing) {
+          c.moveTo(px, h - 12)
+          c.lineTo(px + 4, h - 8)
+          c.lineTo(px, h - 4)
+          c.lineTo(px - 4, h - 8)
+        } else c.arc(px, h - 8, 3, 0, 7)
         c.fill()
       }
     }
   }
+  const body = Math.max(1, Math.round(pitch * (g.fullWidth <= 540 ? 0.74 : 0.68)))
   for (const b of bars) {
     const px = Math.round(x.map(b.time)),
       a = y.map(b.open),
       z = y.map(b.close)
-    const body = Math.max(1, Math.round(pitch * 0.68))
-    c.fillStyle = b.close >= b.open ? up : down
+    c.fillStyle = b.close >= b.open ? colors.up : colors.down
     c.fillRect(px, y.map(b.high), 1, Math.max(1, y.map(b.low) - y.map(b.high)))
     c.fillRect(px - Math.floor(body / 2), Math.min(a, z), body, Math.max(1, Math.abs(a - z)))
   }
   c.restore()
-  const b = bars.at(-1)
-  if (b && b.time === store.bars.at(-1).time) {
+  const b = g.live
+  if (b) {
     const py = y.map(b.close)
-    c.fillStyle = b.close >= b.open ? up : down
+    c.fillStyle = b.close >= b.open ? colors.up : colors.down
     for (let i = 0; i < w; i += 6) c.fillRect(i, py, 3, 1)
-    const center = clamp(py, 11, h - 11)
-    c.fillRect(w, center - 11, 64 + digits * 6, 22)
-    c.fillStyle = 'white'
-    c.fillText(price(b.close), w + 8, center)
   }
   if (!bars.length) {
-    c.fillStyle = ink
+    c.fillStyle = colors.ink
     c.fillText('No data in view', 12, h / 2)
   }
   c.restore()
@@ -1219,28 +1198,28 @@ function barStatus(b, selected, lens) {
   return flags.join(' · ') || 'Complete'
 }
 
-function readout(c, g, b, time, selected, lens) {
+function readout(c, g, b, time, selected, lens, colors) {
   const { inset, fullWidth: w, digits, step } = g
   const compact = inset === 72
   const pad = compact ? 10 : 14
-  c.fillStyle = selected ? '#f4f2ff' : '#f7f9fc'
+  c.fillStyle = selected ? colors.selectedStrip : colors.strip
   c.fillRect(0, 0, w, inset)
-  c.fillStyle = '#e3e8f0'
+  c.fillStyle = colors.divider
   c.fillRect(0, inset - 1, w, 1)
   c.textBaseline = 'middle'
-  c.font = '600 11px system-ui, sans-serif'
+  c.font = '600 12px system-ui, sans-serif'
   if (time == null) {
-    c.fillStyle = ink
+    c.fillStyle = colors.ink
     c.fillText('No candles in view', pad, inset / 2)
     return
   }
   const title = stamp(time, true, step < 60) + ' UTC'
   const status = barStatus(b, selected, lens)
   const mid = compact ? 14 : inset / 2
-  c.fillStyle = selected ? '#5545bd' : '#53647c'
+  c.fillStyle = selected ? colors.accent : colors.axis
   c.fillText(title, pad, mid, compact ? w * 0.44 : 120)
   c.textAlign = 'right'
-  c.fillStyle = b?.missing || !b ? '#965702' : '#53647c'
+  c.fillStyle = b?.missing || !b ? colors.warning : colors.axis
   c.fillText(status, w - pad, mid, compact ? w * 0.46 : 154)
   c.textAlign = 'left'
   if (!b) return
@@ -1248,31 +1227,43 @@ function readout(c, g, b, time, selected, lens) {
   const cell = (w - left - (compact ? pad : 176)) / 4
   for (const [i, key] of ['Open', 'High', 'Low', 'Close'].entries()) {
     const x = left + i * cell
-    c.font = '500 11px system-ui, sans-serif'
-    c.fillStyle = '#586981'
+    c.font = '500 12px system-ui, sans-serif'
+    c.fillStyle = colors.muted
     c.fillText(key, x, inset - 33, cell - 4)
-    c.font = '600 13px system-ui, sans-serif'
-    c.fillStyle = key === 'Close' ? (b.close >= b.open ? '#007464' : '#c5364e') : ink
+    c.font = '600 14px system-ui, sans-serif'
+    c.fillStyle = key === 'Close' ? (b.close >= b.open ? colors.gain : colors.loss) : colors.ink
     c.fillText(b[key.toLowerCase()].toFixed(digits), x, inset - 14, cell - 4)
   }
 }
 
-function inspect(c, g, point, store, lens) {
-  const { x, y, width: w, height: h, step, digits } = g
+function inspect(c, g, point, store, lens, colors = light) {
+  const { x, width: w, height: h, step, digits } = g
   c.clearRect(0, 0, g.fullWidth, h + 33 + g.inset)
   const active = point && point.x >= 0 && point.x <= w && point.y >= g.inset && point.y <= h + g.inset
   const time = active ? Math.round(x.invert(point.x) / step) * step : g.bars.at(-1)?.time
   const b = active ? store.visible(time, time + step)[0] : g.bars.at(-1)
   c.save()
-  if (g.inset) readout(c, g, b, time, active, lens)
+  if (g.inset) readout(c, g, b, time, active, lens, colors)
+  c.translate(0, g.inset)
+  c.font = '11px Consolas, monospace'
+  c.textBaseline = 'middle'
+  const py = active ? point.y - g.inset : null
+  for (const label of priceLabels(g, py, colors)) {
+    c.font = label.color ? '600 12px system-ui, sans-serif' : '12px Consolas, monospace'
+    if (label.color) {
+      c.fillStyle = label.color
+      c.fillRect(w, label.py - 11, g.fullWidth - w, 22)
+    }
+    c.fillStyle = label.color ? colors.label : colors.axis
+    c.fillText(label.value.toFixed(digits), w + 8, label.py, Math.max(1, g.fullWidth - w - 12))
+  }
   if (!active) {
     c.restore()
     return
   }
-  c.translate(0, g.inset)
-  const px = x.map(time),
-    py = point.y - g.inset
-  c.strokeStyle = '#76849b'
+  c.font = '11px Consolas, monospace'
+  const px = x.map(time)
+  c.strokeStyle = colors.crosshair
   c.setLineDash([4, 4])
   c.beginPath()
   c.moveTo(px, 0)
@@ -1280,15 +1271,12 @@ function inspect(c, g, point, store, lens) {
   c.moveTo(0, py)
   c.lineTo(w, py)
   c.stroke()
-  c.font = '11px Consolas, monospace'
-  c.textBaseline = 'middle'
   function tag(x, y, label) {
-    c.fillStyle = ink
+    c.fillStyle = colors.ink
     c.fillRect(x, y, c.measureText(label).width + 16, 22)
-    c.fillStyle = 'white'
+    c.fillStyle = colors.label
     c.fillText(label, x + 8, y + 11)
   }
-  tag(w, clamp(py - 11, 0, h - 22), y.invert(py).toFixed(digits))
   if (g.inset) {
     c.restore()
     return
@@ -1318,6 +1306,7 @@ function createChart(host, options = {}) {
   const { interval = 60, capacity = 100000, precision = 2, onSelect, onRender } = options
   if (!Number.isInteger(precision) || precision < 0 || precision > 10)
     throw new RangeError('Invalid precision')
+  let colors = paletteFor(options.theme ?? 'light')
   const store = new Store(interval, capacity),
     view = new View()
   const doc = host.ownerDocument,
@@ -1359,7 +1348,7 @@ function createChart(host, options = {}) {
       changed = dirty
     if (dirty) {
       geometry = layout(store, view, width, height, precision)
-      draw(base, geometry, store, lens, selection)
+      draw(base, geometry, store, lens, selection, colors)
       dirty = false
     }
     // Keep a tap on the chosen candle as the live feed or screen size changes.
@@ -1376,7 +1365,7 @@ function createChart(host, options = {}) {
     }
     if (!point?.keyboard && el.getAttribute('aria-label') !== instructions)
       el.setAttribute('aria-label', instructions)
-    inspect(overlay, geometry, point, store, lens)
+    inspect(overlay, geometry, point, store, lens, colors)
     if (changed)
       onRender?.({
         milliseconds: performance.now() - start,
@@ -1450,9 +1439,7 @@ function createChart(host, options = {}) {
       return
     }
     if (key === '+' || key === '=' || key === '-') {
-      const anchor = point?.keyboard ? clamp(geometry.x.map(point.time) / geometry.width, 0, 1) : 0.5
-      view.move(store, 0, key === '-' ? 1.25 : 0.8, anchor)
-      request()
+      zoom(key === '-' ? 1.25 : 0.8)
       return
     }
     const delta = key === 'ArrowLeft' ? -1 : 1
@@ -1552,6 +1539,20 @@ function createChart(host, options = {}) {
     selection = comparison && { start: comparison.start }
     request()
   }
+  function zoom(factor) {
+    active()
+    if (!Number.isFinite(factor) || factor <= 0) throw new RangeError('Invalid zoom factor')
+    if (!store.bars.length || factor === 1) return
+    if (view.follow) syncViewport(store, view, width, precision)
+    // Derive the anchor from current state, even for multiple calls in one frame.
+    let anchor = view.follow ? 1 : 0.5
+    if (point?.time != null) {
+      const duration = view.span * store.frame
+      anchor = clamp(1 - (view.end - point.time) / duration, 0, 1)
+    }
+    view.move(store, 0, factor, anchor)
+    request()
+  }
   function active() {
     if (dead) throw new Error('Chart destroyed')
   }
@@ -1577,6 +1578,13 @@ function createChart(host, options = {}) {
     setIntegrity(enabled) {
       active()
       lens = enabled
+      request()
+    },
+    setTheme(theme) {
+      active()
+      const next = paletteFor(theme)
+      if (next === colors) return
+      colors = next
       request()
     },
     windowInfo(end = store.bars.at(-2)?.time) {
@@ -1607,6 +1615,7 @@ function createChart(host, options = {}) {
       return true
     },
     reset,
+    zoom,
     resize,
     destroy() {
       if (dead) return
@@ -1710,7 +1719,10 @@ let frame = 60,
   delay = 500,
   reviewTime
 const recent = new Map()
+const pageTheme = document.documentElement.dataset
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
 const chart = createChart($('plot'), {
+  theme: pageTheme.theme,
   onReset: () => {
     pinned = undefined
     compare()
@@ -1723,17 +1735,42 @@ const chart = createChart($('plot'), {
     $('metric').textContent =
       visible + ' visible / ' + retained + ' stored / ' + milliseconds.toFixed(2) + ' ms'
     $('reset').textContent = following ? 'Reset' : 'Go live'
+    $('reset').classList.toggle('live-action', !following)
     const { received, expected, missing, backfilled, corrected } = integrity
     $('coverage').textContent = expected
       ? (missing ? Math.min(99.9, (received / expected) * 100).toFixed(1) : '100') + '%'
       : '—'
     $('coverage').className = missing ? 'warn' : 'pos'
-    $('coverageDetail').textContent = received + ' / ' + expected + ' min in view'
+    $('meter').setAttribute('stroke-dasharray', (expected ? (100 * received) / expected : 0) + ' 100')
+    $('coverageDetail').textContent = received + ' of ' + expected + ' min in view'
     $('missing').textContent = missing
     $('backfilled').textContent = backfilled
     $('corrected').textContent = corrected
   },
 })
+function applyTheme(theme) {
+  pageTheme.theme = theme
+  $('theme').setAttribute('aria-pressed', String(theme === 'dark'))
+  $('theme').title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+  chart.setTheme(theme)
+}
+function followSystem() {
+  applyTheme(systemTheme.matches ? 'dark' : 'light')
+}
+if ('followSystem' in pageTheme) {
+  systemTheme.addEventListener('change', followSystem)
+  followSystem()
+} else applyTheme(pageTheme.theme)
+$('theme').onclick = () => {
+  systemTheme.removeEventListener('change', followSystem)
+  delete pageTheme.followSystem
+  applyTheme(pageTheme.theme === 'dark' ? 'light' : 'dark')
+  try {
+    localStorage.setItem('mychart.theme', pageTheme.theme)
+  } catch {
+    // Storage may be blocked in an embed or when opening a local file.
+  }
+}
 function describeWindow(result) {
   const slots = chart.windowInfo(pinned)
   const firstProblem = slots.find((s) => s.status !== 'complete')
@@ -1761,7 +1798,7 @@ function describeWindow(result) {
       result.excluded.toLocaleString('en-US') +
       ' excluded'
     $('note').textContent = result.matches.length
-      ? 'Lower error means a closer fit. Values are in percentage points. Outcomes show historical moves only.'
+      ? 'Lower error means a closer fit. Returns describe past moves only.'
       : 'No earlier complete 17-bar sample. Try a shorter timeframe or a later endpoint.'
     return
   }
@@ -1798,19 +1835,35 @@ function showMatch(result, index, scroll = true) {
   $('review').hidden = false
   document.querySelectorAll('tbody button').forEach((button, i) => {
     button.setAttribute('aria-pressed', String(index === i))
-    $('paths').children[i].setAttribute('stroke', index === i ? '#346caf' : '#c9d4e3')
+    $('traces').children[i].classList.toggle('reviewed', index === i)
   })
   if (scroll && matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
 }
+// Link the table to its traces without panning the price chart on hover.
+function preview(row) {
+  const traces = $('traces')
+  traces.classList.toggle('preview', !!row)
+  Array.from(traces.children).forEach((line, i) => {
+    line.classList.toggle('highlight', i === row?.sectionRowIndex)
+  })
+}
+const matches = document.querySelector('tbody')
+matches.addEventListener('pointerover', (event) => preview(event.target.closest('tr')))
+matches.addEventListener('pointerleave', () => preview(null))
+matches.addEventListener('focusin', (event) => preview(event.target.closest('tr')))
+matches.addEventListener('focusout', () => preview(null))
 function compare(keepReview = false) {
   if (!keepReview) reviewTime = undefined
   $('review').hidden = true
   const result = chart.compare(pinned)
-  const body = document.querySelector('tbody')
+  const body = matches
   const count = result?.matches.length ?? 0
   while (body.rows.length > count) body.deleteRow(-1)
-  document.querySelector('aside').classList.toggle('empty', !result)
-  $('paths').replaceChildren()
+  $('echo').classList.toggle('empty', !result)
+  $('echo').classList.toggle('no-matches', !count)
+  $('jump').textContent = count ? 'Pattern echo · ' + count + (count === 1 ? ' match' : ' matches')
+    : result ? 'No matches' : 'Check selection'
+  $('traces').replaceChildren()
   describeWindow(result)
   if (!result) {
     reviewTime = undefined
@@ -1821,14 +1874,16 @@ function compare(keepReview = false) {
     hi = Math.max(...paths.flat())
   for (const p of paths) {
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline')
-    line.setAttribute(
-      'points',
-      p.map((v, i) => [6 + i * 24, 125 - ((v - lo) * 114) / (hi - lo || 1)].join(',')).join(' ')
-    )
-    line.setAttribute('stroke', p === result.target ? '#6551d9' : '#a5b6ca')
+    const points = p.map((v, i) => [6 + i * 24, hi === lo ? 60 : 111 - ((v - lo) * 102) / (hi - lo)])
+    line.setAttribute('points', points.join(' '))
+    if (p === result.target) {
+      $('area').setAttribute('points', points.join(' ') + ' 270,120 6,120')
+      $('end').setAttribute('cx', points.at(-1)[0])
+      $('end').setAttribute('cy', points.at(-1)[1])
+    }
     line.setAttribute('stroke-width', p === result.target ? '3' : '1.6')
     line.setAttribute('fill', 'none')
-    $('paths').append(line)
+    $('traces').append(line)
   }
   for (const [index, m] of result.matches.entries()) {
     // Keep the button nodes stable so live updates don't steal keyboard focus.
@@ -1841,15 +1896,18 @@ function compare(keepReview = false) {
     }
     const button = row.querySelector('button')
     button.textContent = date(m.time)
-    button.setAttribute('aria-label', 'Inspect match from ' + date(m.time) + ' UTC')
     button.setAttribute('aria-pressed', 'false')
     button.onclick = () => showMatch(result, index)
     row.cells[1].textContent = m.error.toFixed(3)
     const outcome = row.cells[2]
     outcome.textContent = (m.outcome >= 0 ? '+' : '') + m.outcome.toFixed(2) + '%'
     outcome.className = m.outcome >= 0 ? 'pos' : 'neg'
+    button.setAttribute('aria-label',
+      'Inspect match from ' + date(m.time) + ' UTC. Error ' + row.cells[1].textContent +
+      ' percentage points. Next five bars ' + outcome.textContent)
   }
   const selected = result.matches.findIndex((m) => m.time === reviewTime)
+  preview(body.querySelector('tr:focus-within, tr:hover'))
   if (selected >= 0) showMatch(result, selected, false)
   else if (reviewTime != null) {
     reviewTime = undefined
@@ -1866,11 +1924,18 @@ function goLive() {
   compare()
 }
 $('recent').onclick = goLive
+$('guide').onclick = () => {
+  // Safari does not focus buttons on pointer activation. Give the dialog
+  // a consistent return target for both Escape and the Close button.
+  $('guide').focus({ preventScroll: true })
+  $('help').showModal()
+}
+$('in').onclick = () => chart.zoom(0.8)
+$('out').onclick = () => chart.zoom(1.25)
 $('frames').onclick = (e) => {
   if (!e.target.dataset.s) return
   frame = Number(e.target.dataset.s)
   document.querySelectorAll('#frames button').forEach((b) => {
-    b.classList.toggle('active', b === e.target)
     b.setAttribute('aria-pressed', String(b === e.target))
   })
   chart.setTimeframe(frame)
@@ -1880,7 +1945,8 @@ $('frames').onclick = (e) => {
 $('lens').onclick = () => {
   const on = $('lens').getAttribute('aria-pressed') !== 'true'
   $('lens').setAttribute('aria-pressed', on)
-  document.querySelector('.legend').style.visibility = on ? 'visible' : 'hidden'
+  document.querySelector('.legend').hidden = !on
+  $('hint').hidden = on
   $('coverageCard').style.visibility = on ? 'visible' : 'hidden'
   chart.setIntegrity(on)
 }
@@ -1976,6 +2042,7 @@ function connect() {
 $('disconnect').onclick = () => {
   paused = !paused
   $('disconnect').textContent = paused ? 'Reconnect' : 'Disconnect'
+  $('disconnect').classList.toggle('paused', paused)
   clearTimeout(retry)
   if (paused) {
     socket.close()
@@ -2015,6 +2082,7 @@ window.addEventListener(
   'pagehide',
   () => {
     paused = true
+    systemTheme.removeEventListener('change', followSystem)
     clearTimeout(retry)
     socket.close()
     chart.destroy()
