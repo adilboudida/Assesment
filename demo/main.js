@@ -124,8 +124,8 @@ $('previous').onclick = () => {
   chart.focusMatch()
   if (matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
 }
-function showMatch(result, index, scroll = true) {
-  if (!chart.focusMatch(index)) return
+function showMatch(result, index, { preserveView = false } = {}) {
+  if (!chart.focusMatch(index, { preserveView })) return
   pinned = result.end
   reviewTime = result.matches[index].time
   $('review').hidden = false
@@ -133,7 +133,8 @@ function showMatch(result, index, scroll = true) {
     button.setAttribute('aria-pressed', String(index === i))
     $('traces').children[i].classList.toggle('reviewed', index === i)
   })
-  if (scroll && matchMedia('(max-width:940px)').matches) $('plot').scrollIntoView({ block: 'center' })
+  if (!preserveView && matchMedia('(max-width:940px)').matches)
+    $('plot').scrollIntoView({ block: 'center' })
 }
 // Link the table to its traces without panning the price chart on hover.
 function preview(row) {
@@ -204,11 +205,9 @@ function compare(keepReview = false) {
   }
   const selected = result.matches.findIndex((m) => m.time === reviewTime)
   preview(body.querySelector('tr:focus-within, tr:hover'))
-  if (selected >= 0) showMatch(result, selected, false)
-  else if (reviewTime != null) {
-    reviewTime = undefined
-    chart.focusMatch()
-  }
+  // Refresh by timestamp even if a correction changed the match ranking.
+  if (selected >= 0) showMatch(result, selected, { preserveView: true })
+  else reviewTime = undefined
 }
 $('return').onclick = () => {
   compare()
@@ -319,13 +318,8 @@ function connect() {
       '% · ' +
       (latest.final === false ? 'Forming' : 'Closed')
     $('delta').className = change >= 0 ? 'pos' : 'neg'
-    if (
-      reset ||
-      comparisonChanged ||
-      rows.length > 1 ||
-      (pinned == null && Math.floor(prev / frame) !== Math.floor(latest.time / frame))
-    )
-      compare(!reset)
+    const newBucket = Math.floor(prev / frame) !== Math.floor(latest.time / frame)
+    if (reset || comparisonChanged || (pinned == null && newBucket)) compare(!reset)
   }
   ws.onclose = () => {
     if (ws !== socket || paused) return

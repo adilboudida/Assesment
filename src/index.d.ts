@@ -61,8 +61,8 @@ export interface Chart {
   windowInfo(end?: number): WindowSlot[]
   previousComplete(end?: number): number | null
   compare(end?: number): Comparison | null
-  /** Show a zero-based match and its outcome, or omit the index to show the target. */
-  focusMatch(index?: number | null): boolean
+  /** Highlight a match or the target. Set preserveView to keep the current zoom and position. */
+  focusMatch(index?: number | null, options?: { preserveView?: boolean }): boolean
   reset(): void
   /** Multiply the visible time span by a positive factor. Values below 1 zoom in. */
   zoom(factor: number): void

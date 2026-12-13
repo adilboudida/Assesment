@@ -18,13 +18,19 @@ try {
   const page = await browser.newPage()
   const cdp = await page.context().newCDPSession(page)
   const errors = []
+  let feedVersion = 0
+  page.on('websocket', socket => socket.on('framereceived', () => feedVersion++))
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(message.toString().trim().split(' ').at(-1))
   await page.waitForSelector('tbody button')
   await page.waitForFunction(() => parseInt(document.querySelector('#metric').textContent) > 0)
   const samples = []
   const start = performance.now()
-  async function sample(stage) {
+  async function sample(stage, attemptsLeft = 3) {
+    // A tick between garbage collection and the DOM count includes both
+    // generations of the match table. Measure between ticks, with the feed live.
+    const version = feedVersion
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
     await cdp.send('HeapProfiler.collectGarbage')
     const { usedSize, backingStorageSize } = await cdp.send('Runtime.getHeapUsage')
     const { nodes, documents, jsEventListeners } = await cdp.send('Memory.getDOMCounters')
@@ -32,6 +38,10 @@ try {
       canvases: document.querySelectorAll('canvas').length,
       liveBars: Number(document.querySelector('#metric').textContent.match(/(\d+) stored/)[1]),
     }))
+    if (version !== feedVersion) {
+      if (attemptsLeft === 1) throw Error('No stable interval for memory sample: ' + stage)
+      return sample(stage, attemptsLeft - 1)
+    }
     const record = {
       stage,
       seconds: +(0.001 * (performance.now() - start)).toFixed(2),

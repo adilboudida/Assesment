@@ -35,6 +35,7 @@ The checks below passed locally on Windows x64 with Node.js 25.0.0. The browser 
 | --- | --- |
 | Switching from a zoomed-out 1h view to 1m could center the viewport before the stored series. | Use the earliest available window when the prior center predates history. Preserve valid centers. |
 | A pinned five-minute candle stayed ineligible after the final minute arrived. | Refresh the selection when its bucket changes or a repair changes historical eligibility. Keep search off the pointer-move path. |
+| A feed correction or replay reset the zoom while reviewing a match. | Keep the match selected by timestamp when its rank changes. Refresh its highlight in place and skip the search for duplicate replays. |
 | Zooming immediately after loading history could open on older prices. | Fit the live viewport before applying the first zoom. The browser suite checks that zooming before and after the first paint shows the same candles. |
 | A floating inspector hid candles on narrow screens. Axis labels could show through the live quote. | Reserve readout space above the plot. Give cursor labels priority over the quote and grid text. Very short embeds retain a floating readout. |
 | The comparison panel moved the repair button when results changed height. | Place the feed controls above the results on phones. Reserve enough room for both quote states. |
@@ -51,19 +52,21 @@ The checks below passed locally on Windows x64 with Node.js 25.0.0. The browser 
 | Layout at 1024 × 480 | 100 | 0.004 | 0.006 |
 | Search 100,000 candles | 1 | 2.091 | 6.208 |
 
-The three JavaScript files totaled 33,456 bytes in this checkout, or 10,777 bytes when concatenated and compressed together with gzip. Actual transfer sizes depend on server settings. The WebSocket server, compiler and browser automation tools are development dependencies.
+The three JavaScript files totaled 33,526 bytes in this checkout, or 10,795 bytes when concatenated and compressed together with gzip. Actual transfer sizes depend on server settings. The WebSocket server, compiler and browser automation tools are development dependencies.
 
-`npm run memory` retained 100,000 observations during 20,000 additional appends. After forced collection the heap delta ranged from 9.73 to 9.76 MiB across ten samples and fell to 0.17 MiB above baseline after clearing the store.
+`npm run memory` retained 100,000 observations during 20,000 additional appends. After forced collection the heap delta ranged from 9.71 to 9.76 MiB across ten samples and fell to 0.20 MiB above baseline after clearing the store.
 
 ## Browser memory
 
 The [five-minute Chrome profile](browser-profile.json) kept the live demo connected while a second chart held 100,000 candles, accepted 60,000 more updates and switched timeframes. A further 600 short-lived instances were created, resized and destroyed. The [test](test/browser-memory.js) waits for live data before sampling, forces garbage collection and checks browser errors, feed progress, retained heap and resource counts.
 
+A live tick between garbage collection and the DOM count can include both old and new match listeners in a reading. The profiler retries a sample only when a WebSocket message arrives during measurement. Three interrupted attempts fail the test.
+
 | Sample | Live bars | JS heap | DOM nodes | JS listeners | Canvases |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Initial demo | 3,598 | 2.60 MiB | 475 | 61 | 2 |
 | Stress test at 300 s | 3,747 | 13.66 MiB | 479 | 69 | 4 |
-| After teardown at 301 s | 3,748 | 3.13 MiB | 475 | 61 | 2 |
+| After teardown at 301 s | 3,748 | 3.14 MiB | 475 | 61 | 2 |
 
 The run recorded no page errors. The demo gained 150 bars and the final JavaScript heap was 0.53 MiB above the initial sample. DOM, listener and canvas counts returned to baseline. This checks for retention under one workload. Forced collection affects timing, and these counters cannot rule out long-term leaks or measure GPU memory.
 

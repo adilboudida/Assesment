@@ -77,7 +77,7 @@ Embedded charts default to light. Pass `theme: 'dark'` to `createChart` to start
 | `setIntegrity(enabled)` | Toggle gap and history annotations. The underlying validation rules always apply. |
 | `setTheme(theme)` | Pass `'light'` or `'dark'` to repaint both canvases without replacing history, resetting zoom or clearing the selected comparison. |
 | `windowInfo(end?)`, `previousComplete(end?)` | Inspect the 12 selected time slots or find the closest earlier valid endpoint. |
-| `compare(end?)`, `focusMatch(index?)` | Compute and highlight a comparison. Focus a zero-based match, or omit the index to focus the target. |
+| `compare(end?)`, `focusMatch(index?, options?)` | Compute a comparison, then focus a zero-based match or omit the index to focus the target. Pass `{ preserveView: true }` to refresh the highlight without moving the chart. |
 | `zoom(factor)` | Multiply the visible span by a positive finite number. Use `0.8` to zoom in or `1.25` to zoom out. A tapped or keyboard-selected time anchors the change. |
 | `reset()` | Resume adaptive live framing. |
 | `resize(width?, height?)` | Repaint immediately. A ResizeObserver also tracks the host. An explicit size lasts until the host resizes. |

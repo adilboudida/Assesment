@@ -311,14 +311,16 @@ export function createChart(host, options = {}) {
       request()
       return result
     },
-    focusMatch(index = null) {
+    focusMatch(index = null, { preserveView = false } = {}) {
       active()
       const start = index === null ? comparison?.start : comparison?.matches[index]
       if (!Number.isFinite(start) || !store.bars.length || start < store.bars[0].time) return false
       const historical = index !== null
       selection = { start, historical }
-      view.focus(store, start, patternLength + (historical ? outcomeLength : 0))
-      point = null
+      if (!preserveView) {
+        view.focus(store, start, patternLength + (historical ? outcomeLength : 0))
+        point = null
+      }
       request()
       return true
     },
